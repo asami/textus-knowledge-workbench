@@ -1,5 +1,13 @@
 # Workbench Phase index
 
+## Commons release boundary — 2026-11-15
+
+The December 11 milestone is a team-restricted read-only Web application over knowledge extracted and reviewed privately from eligible 2026 mail.
+The [owner delivery plan](commons-demo-delivery-plan.md) defines the selected pre-release work and later extensions.
+Participant update/approval screens, the complete S1 update pipeline and new integration of both knowledge sources are outside the initial release.
+Use private properties and storage for real configuration, originals, personal information and secrets.
+Existing numbered Phase/checklist states and independent work remain unchanged. Additional Studio development/new integration remains on hold; Commons can consume shared contracts without requiring it.
+
 ## EAI Material consumer workstream — 2026-11-02
 
 [EAI Material consumer acceptance](eai-material-consumer-plan.md) adds bounded
@@ -50,3 +58,9 @@ Accepted phase phase-3.
 Evidence: 963ef583fb3d4acdc16123c1d3032d13:ordered-validation:611:validation
 Evidence: file:///Users/asami/src/Project2026/nict-editing-studio/.codex-workflow/checkouts/tkw-phase3/target/sm-workflow/tasks/tkw-phase3-20261028/phase3-integrated-review-result.json
 Local record/commit closure is runtime-owned; later publication, return and synchronization outcomes are recorded separately.
+
+## Commons owner workstream — 2026-11-15
+
+The [bounded owner plan](commons-demo-delivery-plan.md) defines CD-WB tasks, dependencies, target dates and acceptance for the December 11 team-restricted reference Web.
+The [Commons register](../../../../Project2026/nict-knowledgehub-commons/docs/strategy/related-project-tracking.md) tracks cross-project handoffs. Workbench owns Information lifecycle, CNCF physical persistence and the NICT foundation common application composition; existing Hub API placement is bound explicitly before changes.
+This workstream is planned and unstarted. Existing numbered Phase states, checkboxes, active work and Studio hold remain unchanged.
