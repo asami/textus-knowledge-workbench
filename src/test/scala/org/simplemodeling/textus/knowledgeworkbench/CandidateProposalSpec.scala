@@ -21,7 +21,8 @@ import org.scalatest.wordspec.AnyWordSpec
 
 /*
  * @since   Oct. 14, 2026
- * @version Oct. 28, 2026
+ *  version Oct. 28, 2026
+ * @version Nov. 28, 2026
  */
 final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   private val _proposals = afterWord(
@@ -372,6 +373,91 @@ final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWh
           candidates.head.toRecord().getAny("preparationState") shouldBe None
           stored._2 shouldBe "null"
         } finally reopenedhandle.close()
+      }
+    }
+
+    "bounded typed research proposals" should {
+      "persist independent unreviewed subjects through native registration, work edit and durable reopen" in {
+        Given("portable authored report-414 correspondence with synthetic table/graph, using the normal persistent runtime")
+        val parent = Path.of("target/candidate-proposal-research-spec").toAbsolutePath.normalize()
+        Files.createDirectories(parent)
+        val root = Files.createTempDirectory(parent, "case-")
+        val json = StructuredCandidateTargetSpec.researchProposal
+        val writer = _handle(root)
+        val saved = try {
+          val registered = _register(writer.subsystem, json)
+          val work = workbenchvalue.CandidateWorkResult.createC(_execute(writer.subsystem, "Candidate", "getCandidateWork",
+            "id" -> registered.candidate.id.print)).toOption.get
+          work.state shouldBe "Draft"
+          work.approvalValid shouldBe false
+          work.target.get.structured shouldBe Some(StructuredCandidateTargetSpec.research())
+          val structure = work.target.get.structured.get
+          val editedstructure = structure.copy(research = structure.research.map(r => r.copy(subjects =
+            r.subjects.updated(0, r.subjects.head.copy(caption = Some("Human retained authored reading, unreviewed"))))))
+          When("a human edits the effective research target through the existing revision-checked public operation")
+          val edited = workbenchvalue.CandidateWorkResult.createC(_execute(writer.subsystem, "Candidate", "editCandidateWork",
+            "id" -> registered.candidate.id.print, "expectedRevision" -> work.revision,
+            "content" -> work.target.get.content.value, "evidenceRefs" -> work.candidate.evidenceRefs.map(_.toRecord()),
+            "groundingRefs" -> Vector.empty[Record], "mappingRefs" -> Vector.empty[Record],
+            "reason" -> "Retain authored uncertainty", "structured" -> editedstructure.toRecord())).toOption.get
+          edited.target.get.structured shouldBe Some(editedstructure)
+          edited.candidate.decisions.map(_.decision.value) shouldBe Vector("edit")
+          edited
+        } finally writer.close()
+        When("a new normal runtime reopens the datastore, reads by native ID and exact proposal key, and receives a valid resend")
+        val reader = _handle(root)
+        try {
+          val found = _find(reader.subsystem, "authored-report-414", "research-1").get
+          val work = workbenchvalue.CandidateWorkResult.createC(_execute(reader.subsystem, "Candidate", "getCandidateWork",
+            "id" -> found.id.print)).toOption.get
+          val resend = _register(reader.subsystem, _json(json).mapObject(_.add("content", Json.fromString("Incoming valid research resend"))).spaces2)
+          Then("the exact effective typed target, first original, attributed history and revision survive without approval")
+          work.toRecord() shouldBe saved.toRecord()
+          found.toRecord() shouldBe saved.candidate.toRecord()
+          found.originalProposal.map(_.value) shouldBe Some(json)
+          work.approvalValid shouldBe false
+          resend.created shouldBe false
+          resend.candidate.toRecord() shouldBe saved.candidate.toRecord()
+        } finally reader.close()
+      }
+
+      "reject malformed research and inconsistent supplied provenance on registration and revision-checked edit without writes" in {
+        Given("a current native research candidate and invalid locations, identifiers and provenance")
+        val target = StructuredCandidateTargetSpec.research()
+        val research = target.research.get
+        val first = research.supports.head
+        val replacements = Vector(
+          research.copy(subjects = research.subjects :+ research.subjects.head),
+          research.copy(supports = research.supports :+ first),
+          research.copy(supports = research.supports.updated(0, first.copy(page = -1))),
+          research.copy(supports = research.supports.updated(0, first.copy(subjectId = "dangling"))),
+          research.copy(supports = research.supports.updated(0, first.copy(region = first.region.map(_.copy(width = BigDecimal("2.0")))))),
+          research.copy(supports = research.supports.updated(0, first.copy(sourceObservation = first.sourceObservation.copy(snapshotRef = Some("unretained-snapshot"))))),
+          research.copy(supports = research.supports.updated(0, first.copy(visualRefs = Vector(first.sourceObservation.copy(id = "unknown-visual"))))),
+          research.copy(supports = research.supports.updated(0, first.copy(preparedMaterialRef = Some(first.sourceObservation.copy(id = "unknown-prepared", kind = "prepared-material"))))),
+          research.copy(supports = research.supports.updated(0, first.copy(processingRunRef = Some(first.sourceObservation.copy(id = "unknown-run", kind = "processing-run"))))))
+        _with_subsystem { subsystem =>
+          val original = _register(subsystem, StructuredCandidateTargetSpec.researchProposal).candidate
+          val before = workbenchvalue.CandidateWorkResult.createC(_execute(subsystem, "Candidate", "getCandidateWork",
+            "id" -> original.id.print)).toOption.get
+          replacements.foreach { replacement =>
+            val invalid = target.copy(research = Some(replacement))
+            val badjson = _json(StructuredCandidateTargetSpec.researchProposal).mapObject(_.add("structured", _json(invalid.toRecord().toJsonString))).noSpaces
+            When("the same invalid typed target enters registration or edit")
+            val registration = _call(subsystem, "Candidate", "registerProposal", "proposalJson" -> badjson)
+            val edit = _call(subsystem, "Candidate", "editCandidateWork", "id" -> original.id.print,
+              "expectedRevision" -> before.revision, "content" -> before.target.get.content.value,
+              "evidenceRefs" -> before.candidate.evidenceRefs.map(_.toRecord()),
+              "groundingRefs" -> Vector.empty[Record], "mappingRefs" -> Vector.empty[Record],
+              "reason" -> "Invalid research attempt", "structured" -> invalid.toRecord())
+            Then("both native effect boundaries fail and retain all current fields and the native revision")
+            registration shouldBe a[Consequence.Failure[?]]
+            edit shouldBe a[Consequence.Failure[?]]
+            _items(subsystem).map(_.toRecord()) shouldBe Vector(original.toRecord())
+            workbenchvalue.CandidateWorkResult.createC(_execute(subsystem, "Candidate", "getCandidateWork",
+              "id" -> original.id.print)).toOption.get.toRecord() shouldBe before.toRecord()
+          }
+        }
       }
     }
 

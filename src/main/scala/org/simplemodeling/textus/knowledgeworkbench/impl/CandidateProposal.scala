@@ -10,7 +10,8 @@ import org.simplemodeling.textus.knowledgeworkbench.entity
 /*
  * @since   Oct. 14, 2026
  *  version Oct. 18, 2026
- * @version Oct. 19, 2026
+ *  version Oct. 19, 2026
+ * @version Nov. 28, 2026
  */
 private[impl] object CandidateProposal {
   final case class Parsed(
@@ -59,7 +60,7 @@ private[impl] object CandidateProposal {
           )
         }.flatMap { input =>
           entity.create.InformationCandidate.createC(input).flatMap { candidate =>
-            candidate.structured.fold(Consequence.unit)(CandidateFormation.validateStructured).map { _ =>
+            CandidateFormation.validateCandidateStructure(candidate).map { _ =>
               Parsed(input.getString("producerRef").get, input.getString("proposalId").get, candidate)
             }
           }

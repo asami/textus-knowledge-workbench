@@ -1778,6 +1778,12 @@
               "type": "InformationSource",
               "multiplicity": "*",
               "required": false
+            },
+            {
+              "name": "research",
+              "type": "InformationResearchTarget",
+              "multiplicity": "?",
+              "required": false
             }
           ]
         },
@@ -2020,6 +2026,472 @@
               "required": true
             }
           ]
+        },
+        {
+          "name": "InformationResearchTarget",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "subjects",
+              "type": "InformationResearchSubject",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "supports",
+              "type": "InformationResearchSupport",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchSubject",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "type": "ResearchSubjectKind",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "basis",
+              "type": "ResearchBasis",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "supportIds",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "readings",
+              "type": "InformationResearchReading",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "caption",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "labels",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "contextSubjectIds",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "table",
+              "type": "InformationResearchTable",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "graph",
+              "type": "InformationResearchGraph",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchReading",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "original",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "normalized",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "uncertainty",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchSupport",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "subjectId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "materialId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "resourceId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "sourceObservation",
+              "type": "ProposalReference",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "page",
+              "type": "int",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "pageLabel",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "region",
+              "type": "InformationResearchRegion",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "visualRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "derivedRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "contextRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "preparedMaterialRef",
+              "type": "ProposalReference",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "processingRunRef",
+              "type": "ProposalReference",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchRegion",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "x",
+              "type": "decimal",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "y",
+              "type": "decimal",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "width",
+              "type": "decimal",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "height",
+              "type": "decimal",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "origin",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "rotation",
+              "type": "int",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchTable",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "columns",
+              "type": "InformationResearchTableColumn",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "rows",
+              "type": "InformationResearchTableRow",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "cells",
+              "type": "InformationResearchTableCell",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchTableColumn",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchTableRow",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchTableCell",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "rowId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "columnId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "readings",
+              "type": "InformationResearchReading",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchGraph",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "labels",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "axes",
+              "type": "InformationResearchGraphAxis",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "legend",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "series",
+              "type": "InformationResearchGraphSeries",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "points",
+              "type": "InformationResearchGraphPoint",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchGraphAxis",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchGraphSeries",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchGraphPoint",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "seriesId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "coordinates",
+              "type": "InformationResearchGraphCoordinate",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "InformationResearchGraphCoordinate",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "axisId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "original",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "normalized",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "uncertainty",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "ResearchSubjectKind",
+          "kind": "powertype",
+          "fields": []
+        },
+        {
+          "name": "ResearchBasis",
+          "kind": "powertype",
+          "fields": []
         }
       ],
       "entities": [

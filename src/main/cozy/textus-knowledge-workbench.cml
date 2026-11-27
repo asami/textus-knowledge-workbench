@@ -1189,6 +1189,167 @@ MaterialRegistrationResult
 | annotations | InformationAnnotation | * |
 | contexts | InformationContext | * |
 | sources | InformationSource | * |
+| research | InformationResearchTarget | ? |
+
+## InformationResearchTarget
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| subjects | InformationResearchSubject | * |
+| supports | InformationResearchSupport | * |
+
+## InformationResearchSubject
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| kind | ResearchSubjectKind | 1 |
+| basis | ResearchBasis | 1 |
+| supportIds | string | * |
+| readings | InformationResearchReading | * |
+| caption | string | ? |
+| labels | string | * |
+| contextSubjectIds | string | * |
+| table | InformationResearchTable | ? |
+| graph | InformationResearchGraph | ? |
+
+## InformationResearchReading
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| original | string | 1 |
+| normalized | string | ? |
+| uncertainty | string | ? |
+
+## InformationResearchSupport
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| subjectId | string | 1 |
+| materialId | string | 1 |
+| resourceId | string | 1 |
+| sourceObservation | ProposalReference | 1 |
+| page | int | 1 |
+| pageLabel | string | ? |
+| region | InformationResearchRegion | ? |
+| visualRefs | ProposalReference | * |
+| derivedRefs | ProposalReference | * |
+| contextRefs | ProposalReference | * |
+| preparedMaterialRef | ProposalReference | ? |
+| processingRunRef | ProposalReference | ? |
+
+## InformationResearchRegion
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| x | decimal | 1 |
+| y | decimal | 1 |
+| width | decimal | 1 |
+| height | decimal | 1 |
+| origin | string | 1 |
+| rotation | int | 1 |
+
+## InformationResearchTable
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| columns | InformationResearchTableColumn | * |
+| rows | InformationResearchTableRow | * |
+| cells | InformationResearchTableCell | * |
+
+## InformationResearchTableColumn
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+| unit | string | ? |
+
+## InformationResearchTableRow
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | ? |
+
+## InformationResearchTableCell
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| rowId | string | 1 |
+| columnId | string | 1 |
+| readings | InformationResearchReading | * |
+
+## InformationResearchGraph
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| labels | string | * |
+| axes | InformationResearchGraphAxis | * |
+| legend | string | * |
+| series | InformationResearchGraphSeries | * |
+| points | InformationResearchGraphPoint | * |
+
+## InformationResearchGraphAxis
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+| unit | string | ? |
+
+## InformationResearchGraphSeries
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+
+## InformationResearchGraphPoint
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| seriesId | string | 1 |
+| id | string | 1 |
+| coordinates | InformationResearchGraphCoordinate | * |
+
+## InformationResearchGraphCoordinate
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| axisId | string | 1 |
+| original | string | 1 |
+| normalized | string | ? |
+| uncertainty | string | ? |
 
 ## InformationContent
 
@@ -1411,6 +1572,24 @@ MaterialRegistrationResult
 |------|-------|-------|
 | prepared | 1 | Prepared |
 | unprepared | 2 | Unprepared |
+
+## ResearchSubjectKind
+
+| name | value | label |
+|---|---|---|
+| statement | 1 | Statement |
+| figure | 2 | Figure |
+| diagram | 3 | Diagram |
+| graph | 4 | Graph |
+| table | 5 | Table |
+
+## ResearchBasis
+
+| name | value | label |
+|---|---|---|
+| sourceStatement | 1 | Source statement |
+| authorInterpretation | 2 | Author interpretation |
+| generatedHypothesis | 3 | Generated hypothesis |
 
 ## CandidateDecisionKind
 

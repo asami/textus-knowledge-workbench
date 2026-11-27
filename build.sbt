@@ -14,6 +14,8 @@ lazy val root = project
     name := moduleName.value,
     version := ProjectYamlBuild.version(projectIdentityEvidence.value, cozyProjectMetadata.value),
     scalaVersion := ProjectYamlBuild.requiredValue(cozyProjectMetadata.value, "build.scalaVersion"),
+    // Finite generated Candidate storage codecs include the typed research target.
+    Compile / scalacOptions ++= Seq("-Xmax-inlines", "64"),
     useCoursier := false,
     resolvers += Resolver.defaultLocal,
     resolvers += Resolver.file("Local Ivy", file(Path.userHome.absolutePath + "/.ivy2/local"))(Resolver.ivyStylePatterns),
