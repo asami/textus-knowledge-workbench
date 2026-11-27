@@ -77,6 +77,27 @@
         },
         {
           "service": "MaterialWork",
+          "name": "prepareMaterial",
+          "kind": "COMMAND",
+          "input": "MaterialPreparationCommand",
+          "output": "MaterialPreparationResult"
+        },
+        {
+          "service": "MaterialWork",
+          "name": "getMaterialPreparation",
+          "kind": "QUERY",
+          "input": "MaterialPreparationQuery",
+          "output": "MaterialPreparationResult"
+        },
+        {
+          "service": "MaterialWork",
+          "name": "completeMaterialPreparation",
+          "kind": "COMMAND",
+          "input": "MaterialPreparationCompletionCommand",
+          "output": "MaterialPreparationResult"
+        },
+        {
+          "service": "MaterialWork",
           "name": "previewWorkbook",
           "kind": "QUERY",
           "input": "PreviewWorkbookQuery",
@@ -526,6 +547,72 @@
             {
               "name": "resourceId",
               "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "MaterialPreparationCommand",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "requestId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "selection",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "MaterialPreparationQuery",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "preparedMaterialId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "MaterialPreparationCompletionCommand",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "preparedMaterialId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "completion",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "MaterialPreparationResult",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "preparation",
+              "type": "json",
               "multiplicity": "1",
               "required": true
             }

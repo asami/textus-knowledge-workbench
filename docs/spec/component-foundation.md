@@ -256,3 +256,28 @@ trace. Existing-Candidate preparation remains a correlated request/result
 follow-on flow; full DTOs, execution, TKL feedback and live provider integration
 are excluded. No hashes, separate receipt/versioning framework, recovery engine
 or application-local storage/process implementation is introduced here.
+
+## Located preparation coordination target
+
+The [located research preparation contract](material-research-preparation-v1.md)
+adds authenticated MaterialWork commands `prepareMaterial` and
+`completeMaterialPreparation` and query `getMaterialPreparation`. Handwritten
+factory handlers call the fixed KnowledgeLake Material operations through the
+existing same-caller native child dispatch. JSON preserves the accepted owner
+selection/result vocabulary, including unknown provenance absence and truthful
+unavailable/pending readiness. Lake retains original custody and canonical
+PreparedMaterial/ProcessingRun ownership; Candidate, scalar and Book work retain
+their existing contracts.
+
+The admitted Lake development CAR at `0.1.1-SNAPSHOT` requires CNCF
+`0.5.6-SNAPSHOT`. `project.yaml` selects that compile dependency and the matching
+minimum runtime target; its tested-runtime list includes `0.5.6-SNAPSHOT` to
+construct the test runtime. This declaration does not establish successful
+qualification. This additive change supersedes the
+historical `0.5.3-SNAPSHOT` selection above for the new candidate tree; it does
+not restate historical successful tests as evidence for the new version.
+The canonical ABI manifest declares all three MaterialWork preparation operations
+and their four public input/result value types with the exact CML fields and
+multiplicities. Generation, selected compile/focused/full tests, independent
+review and Workbench CAR consumption remain pending. Authored CML and ABI
+declarations do not establish packaged ABI availability or host activation.

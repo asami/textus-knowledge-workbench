@@ -237,3 +237,20 @@ This source repair awaits closing review and native closure/local release and
 does not close the Phase.
 
 Workbook preview admits opaque printer settings only at the standard numbered `xl/printerSettings/printerSettingsN.bin` path, with the matching OPC content type and internal worksheet relationship. The bounded payload must have a consistent DEVMODEW size header; it is not interpreted or executed. Other binary parts, external relationships, macros and oversized packages remain unsupported. This narrow format check does not cover every printer or platform layout.
+
+## Located research preparation (authored; qualification pending)
+
+The additive [research preparation contract](material-research-preparation-v1.md)
+binds `MaterialWork/prepareMaterial`, `getMaterialPreparation` and
+`completeMaterialPreparation` to the identically named public KnowledgeLake
+Material operations. Explicit ordered page/region selection, canonical
+PreparedMaterial/ProcessingRun references, source observation, visual evidence,
+OCR uncertainties and actual optional provenance pass through the same caller
+context. Workbench validates requested selection geometry and preserves the
+original owner response and Conclusions. Lake owns original authorization,
+format/actual page bounds, processor authority and durable readiness. No
+original or Candidate mutation, automatic processing, human approval or
+Information admission is implied. Inspection, original read, imported analysis
+and workbook preview retain their existing meaning. CML and executable
+specifications are authored; native validation and CAR qualification remain
+pending.

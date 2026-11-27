@@ -521,6 +521,123 @@ OperationResult
 |---------|------|--------------|
 | content | blob | 1            |
 
+#### prepareMaterial
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Request canonical Lake preparation for explicit ordered pages and visual regions. Validate the textus.located-material-selection/1 request without source IO, then invoke KnowledgeLake/Material/prepareMaterial in the same caller child context. Lake owns actual original authorization, format and page bounds, observation, PreparedMaterial and ProcessingRun identity, persistence and unavailable/pending/ready meaning. Return the exact preparation JSON and structured Conclusions; never infer observed provenance or readiness, allocate identities, write originals or admit Information.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| requestId | string | 1 |
+| selection | json | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
+#### getMaterialPreparation
+
+##### TYPE
+
+QUERY
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Reopen the exact Lake-issued preparation reference with the same caller through KnowledgeLake/Material/getMaterialPreparation. Lake revalidates the original and permissions. Preserve returned selection, source observation, visual and derived references, OCR uncertainties, optional observed provenance and native readiness unchanged. Missing, denied, changed and unavailable original Conclusions propagate without replay or fallback.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationQuery
+
+######## EXTENDS
+
+QueryAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| preparedMaterialId | string | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
+#### completeMaterialPreparation
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Forward an explicit producer completion to KnowledgeLake/Material/completeMaterialPreparation through the actual caller context. Lake alone admits its configured authenticated processor subject, native permissions, revision, retained run, source observation and ordered evidence. This route grants no processor authority and never promotes imported analysis, raw inspection or preview to processed readiness. No correction is reviewed and no Candidate or Information is admitted.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationCompletionCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| preparedMaterialId | string | 1 |
+| revision | long | 1 |
+| completion | json | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
 #### previewWorkbook
 
 ##### TYPE
@@ -854,6 +971,14 @@ MaterialRegistrationResult
 | retrievalState | string | ? |
 | retentionUntil | string | ? |
 | limitation | string | ? |
+
+## MaterialPreparationResult
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| preparation | json | 1 |
 
 ## MaterialWorkbookPreviewResult
 

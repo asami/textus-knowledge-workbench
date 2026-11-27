@@ -1,6 +1,7 @@
 package org.simplemodeling.textus.knowledgeworkbench
 
 import cats.data.NonEmptyVector
+import io.circe.Json
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import scala.jdk.CollectionConverters.*
@@ -85,6 +86,8 @@ private[knowledgeworkbench] object MaterialWorkFixture {
         case "createMaterialRegistration" => prepared
         case "getMaterialRegistration" => materializing
         case "materializeMaterial" => registered
+        case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" =>
+          OperationResponse(Record.data("preparation" -> ResearchPreparation.unavailable))
       }))
     }
   }
@@ -97,7 +100,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
     )
     override def createOperationRequest(req: Request): Consequence[OperationRequest] =
       Consequence.success(opname match {
-        case "createMaterialRegistration" | "materializeMaterial" => ProducerCommand(req, producer)
+        case "createMaterialRegistration" | "materializeMaterial" | "prepareMaterial" | "completeMaterialPreparation" => ProducerCommand(req, producer)
         case _ => ProducerQuery(req, producer)
       })
   }
@@ -192,6 +195,64 @@ private[knowledgeworkbench] object MaterialWorkFixture {
       session.execute("getMaterialRegistration", Vector("registrationId" -> registrationId))
     def materializeMaterial(registrationId: String): Consequence[OperationResponse] =
       session.execute("materializeMaterial", Vector("registrationId" -> registrationId))
+    def prepareMaterial(requestId: String, selection: Json): Consequence[OperationResponse] =
+      session.execute("prepareMaterial", Vector("requestId" -> requestId, "selection" -> selection))
+    def getMaterialPreparation(preparedMaterialId: String): Consequence[OperationResponse] =
+      session.execute("getMaterialPreparation", Vector("preparedMaterialId" -> preparedMaterialId))
+    def completeMaterialPreparation(preparedMaterialId: String, revision: Long, completion: Json): Consequence[OperationResponse] =
+      session.execute("completeMaterialPreparation", Vector("preparedMaterialId" -> preparedMaterialId,
+        "revision" -> revision, "completion" -> completion))
+  }
+
+  /** Authored portable records, not a processor or report-414 observation. */
+  object ResearchPreparation {
+    val requestId = "portable-located-01"
+    val preparedMaterialId = "fixture:prepared-material:01"
+    val processingRunId = "fixture:processing-run:01"
+    val locations: Vector[Json] = Vector(
+      location("apparatus-page-3", "apparatus", 3),
+      location("authored-table", "table", 1),
+      location("authored-graph", "graph", 2))
+    val selection: Json = Json.obj("schema" -> Json.fromString("textus.located-material-selection/1"),
+      "materialRef" -> Json.fromString(materialRef), "resourceId" -> Json.fromString(resourceId),
+      "locations" -> Json.fromValues(locations))
+    val observation: Json = Json.obj("mediaType" -> Json.fromString("application/pdf"),
+      "byteLength" -> Json.fromInt(400), "observation" -> Json.obj(
+        "retrievalState" -> Json.fromString("available"), "revision" -> Json.fromString("fixture-source-version-1")))
+    val unavailable: Json = Json.obj("schema" -> Json.fromString("textus.located-material-preparation/1"),
+      "preparedMaterialId" -> Json.fromString(preparedMaterialId), "revision" -> Json.fromLong(1L),
+      "requestId" -> Json.fromString(requestId), "state" -> Json.fromString("unavailable"),
+      "ready" -> Json.False, "selection" -> selection, "sourceObservation" -> observation,
+      "reason" -> Json.fromString("processing-capability-unavailable"))
+    val pending: Json = unavailable.mapObject(_.remove("reason").add("state", Json.fromString("pending"))
+      .add("processingOwner", Json.fromString("fixture:processor"))
+      .add("processingRunId", Json.fromString(processingRunId)))
+    val completion: Json = Json.obj("state" -> Json.fromString("ready"), "kind" -> Json.fromString("processed"),
+      "processingRunId" -> Json.fromString(processingRunId), "sourceObservation" -> observation,
+      "pageCount" -> Json.fromInt(3), "units" -> Json.fromValues(locations.map { location =>
+        val unitid = location.hcursor.get[String]("unitId").toOption.get
+        Json.obj("location" -> location,
+          "visualReferences" -> Json.arr(Json.fromString("fixture:visual:" + unitid)),
+          "derivedReferences" -> Json.arr(Json.fromString("fixture:derived:" + unitid)),
+          "caption" -> Json.fromString("Separately authored " + unitid),
+          "context" -> Json.fromString("Portable surrounding text for " + unitid),
+          "ocrReadings" -> Json.arr(
+            Json.obj("text" -> Json.fromString("8650 / 9650"), "uncertainty" -> Json.fromString("unreviewed")),
+            Json.obj("text" -> Json.fromString("R-7 / R-1"), "uncertainty" -> Json.fromString("unreviewed"))),
+          "uncertainty" -> Json.fromString("unreviewed"))
+      }))
+    val ready: Json = pending.mapObject(_.add("state", Json.fromString("ready")).add("ready", Json.True)
+      .add("revision", Json.fromLong(2L)).add("completion", completion))
+
+    def location(unitId: String, kind: String, page: Int): Json = Json.obj(
+      "unitId" -> Json.fromString(unitId), "kind" -> Json.fromString(kind), "page" -> Json.fromInt(page),
+      "pageLabel" -> Json.fromString("printed " + page), "region" -> Json.obj(
+        "x" -> Json.fromBigDecimal(BigDecimal("0.1")), "y" -> Json.fromBigDecimal(BigDecimal("0.2")),
+        "width" -> Json.fromBigDecimal(BigDecimal("0.5")), "height" -> Json.fromBigDecimal(BigDecimal("0.4")),
+        "origin" -> Json.fromString("top-left"), "rotation" -> Json.fromInt(90)))
+    def fields(selected: Json = selection): Vector[(String, Any)] =
+      Vector("requestId" -> requestId, "selection" -> selected)
+    def response(preparation: Json): OperationResponse = OperationResponse(Record.data("preparation" -> preparation))
   }
 
   // This fixture serializes its owned process-global bootstrap lifecycle.
@@ -237,7 +298,8 @@ private[knowledgeworkbench] object MaterialWorkFixture {
         if (includeProducer) {
           val producerid = ComponentId(producerName)
           val operations = Vector("searchMaterials", "getMaterial", "readOriginal",
-            "createMaterialRegistration", "getMaterialRegistration", "materializeMaterial").map(ProducerOperation(_, producer))
+            "createMaterialRegistration", "getMaterialRegistration", "materializeMaterial",
+            "prepareMaterial", "getMaterialPreparation", "completeMaterialPreparation").map(ProducerOperation(_, producer))
           val protocol = Protocol(services = spec.ServiceDefinitionGroup(Vector(spec.ServiceDefinition(
             name = "Material", operations = spec.OperationDefinitionGroup(NonEmptyVector.fromVectorUnsafe(operations))
           ))))
