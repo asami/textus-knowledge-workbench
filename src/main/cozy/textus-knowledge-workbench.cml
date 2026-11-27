@@ -521,6 +521,52 @@ OperationResult
 |---------|------|--------------|
 | content | blob | 1            |
 
+#### extractMaterial
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Coordinate a bounded versioned consumer profile over exact ordered canonical ready prepared textual observations. Use the host-admitted CNCF Textus AI runner; validate the complete independently addressable research subjects and canonical support before one normal Candidate proposal registration. Revalidate preparation after AI and before persistence. Direct image/PDF input is unsupported. Never grant review, processor or Information admission authority. See docs/spec/material-extraction-work-v1.md for the closed input/output and native resend contract.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialExtractionCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| producerRef | string | 1 |
+| proposalId | string | 1 |
+| preparedMaterialId | string | 1 |
+| expectedRevision | long | 1 |
+| unitIds | json | 1 |
+| profile | json | 1 |
+| provider | string | 1 |
+| model | string | 1 |
+| inputKind | string | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+RegisterProposalResult
+
 #### prepareMaterial
 
 ##### TYPE

@@ -8,6 +8,10 @@ import org.goldenport.cncf.entity.runtime.EntityQueryFieldResolver
 import org.goldenport.cncf.unitofwork.ExecUowM
 import org.goldenport.protocol.operation.OperationResponse
 import org.goldenport.record.Record
+import org.goldenport.cncf.spi.ai.runner.AiRunnerSocketSet
+import org.goldenport.cncf.config.ComponentParameterKey
+import org.goldenport.cncf.component.ComponentInit
+import org.goldenport.Consequence
 
 /*
  * @since   Oct.  3, 2026
@@ -21,7 +25,44 @@ final class ComponentFactory extends Component.BundleFactory {
     Vector.empty
 }
 
+/** Optional host-owned initialization keys; operation arguments cannot install policy. */
+object ComponentFactory {
+  val extractionProviderKey: ComponentParameterKey[String] =
+    ComponentParameterKey.optionalString("textus.workbench.extraction.provider")
+  val extractionModelKey: ComponentParameterKey[String] =
+    ComponentParameterKey.optionalString("textus.workbench.extraction.model")
+  val purposeProviderKey: ComponentParameterKey[String] =
+    ComponentParameterKey.optionalString("textus.ai.purpose-bindings.structured-extraction.provider")
+  val purposeModelKey: ComponentParameterKey[String] =
+    ComponentParameterKey.optionalString("textus.ai.purpose-bindings.structured-extraction.model")
+}
+
 abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkbenchComponent.Factory {
+  override def initializationParameterDeclarations: Vector[ComponentParameterKey[?]] =
+    super.initializationParameterDeclarations ++ Vector(ComponentFactory.extractionProviderKey, ComponentFactory.extractionModelKey,
+      ComponentFactory.purposeProviderKey, ComponentFactory.purposeModelKey)
+
+  override protected def initialize_component_c(component: Component, params: ComponentInit): Consequence[Component] =
+    for {
+      provider <- params.initializationParameters.resolve(ComponentFactory.extractionProviderKey)
+      model <- params.initializationParameters.resolve(ComponentFactory.extractionModelKey)
+      purposeprovider <- params.initializationParameters.resolve(ComponentFactory.purposeProviderKey)
+      purposemodel <- params.initializationParameters.resolve(ComponentFactory.purposeModelKey)
+      policy <- (provider.value, model.value) match {
+        case (None, None) => Consequence.success(MaterialExtractionAiPolicy(Vector.empty))
+        case (Some(selectedprovider), Some(selectedmodel)) if Vector(selectedprovider, selectedmodel).forall(text =>
+            text.trim.nonEmpty && text.length <= 512 && !text.exists(Character.isISOControl)) =>
+          if (purposeprovider.value.contains(selectedprovider) && purposemodel.value.contains(selectedmodel))
+            Consequence.success(MaterialExtractionAiPolicy(Vector(MaterialExtractionAiBinding(selectedprovider, selectedmodel))))
+          else Consequence.configurationInvalid("Workbench extraction pair must match the explicit Textus AI structured-extraction purpose binding")
+        case _ => Consequence.configurationInvalid("Workbench extraction requires both bounded provider and model host parameters")
+      }
+      initialized <- super.initialize_component_c(component, params)
+    } yield {
+      val socket = initialized.port.get[AiRunnerSocketSet].getOrElse(new AiRunnerSocketSet {})
+      initialized.withPort(Component.Port.input(socket, policy).orElse(initialized.port))
+    }
+
   protected final val shared_services =
     Vector(
       KnowledgeWorkbenchComponent.CandidateService,
@@ -66,7 +107,10 @@ final class KnowledgeWorkbenchPrimaryComponent extends KnowledgeWorkbenchCompone
 
 object KnowledgeWorkbenchPrimaryFactory extends KnowledgeWorkbenchParticipantFactoryBase with Component.PrimaryComponentFactory {
   override protected def create_Component(params: ComponentCreate): Component =
-    new KnowledgeWorkbenchPrimaryComponent()
+    {
+      val component = new KnowledgeWorkbenchPrimaryComponent()
+      component.withPort(Component.Port.input(new AiRunnerSocketSet {}).orElse(component.port))
+    }
 
   override protected def create_Core(
     params: ComponentCreate,

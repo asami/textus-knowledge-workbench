@@ -214,6 +214,13 @@
           "kind": "COMMAND",
           "input": "ConfirmSemanticFormation",
           "output": "SemanticWorkResult"
+        },
+        {
+          "service": "MaterialWork",
+          "name": "extractMaterial",
+          "kind": "COMMAND",
+          "input": "MaterialExtractionCommand",
+          "output": "RegisterProposalResult"
         }
       ],
       "types": [
@@ -2492,6 +2499,66 @@
           "name": "ResearchBasis",
           "kind": "powertype",
           "fields": []
+        },
+        {
+          "name": "MaterialExtractionCommand",
+          "fields": [
+            {
+              "name": "producerRef",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "proposalId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "preparedMaterialId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "expectedRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "unitIds",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "profile",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "provider",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "inputKind",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ],
+          "kind": "value"
         }
       ],
       "entities": [

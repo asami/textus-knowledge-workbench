@@ -17,6 +17,11 @@ private[knowledgeworkbench] final class MaterialWorkServiceFactory
   import KnowledgeWorkbenchComponent.MaterialWorkService.*
   import MaterialWorkServiceFactory.*
 
+  override def createExtractMaterialActionCall(
+    core: ActionCall.Core,
+    action: MaterialExtractionCommand
+  ): ExtractMaterialActionCall = MaterialExtractionWorkActions.extract(core, action)
+
   override def createPrepareMaterialActionCall(
     core: ActionCall.Core,
     action: MaterialPreparationCommand

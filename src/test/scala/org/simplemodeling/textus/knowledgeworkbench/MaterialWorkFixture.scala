@@ -13,6 +13,8 @@ import org.goldenport.cncf.bootstrap.{BootstrapConfig, CncfBootstrap}
 import org.goldenport.cncf.component.{Component, ComponentCreate, ComponentDescriptor, ComponentId, ComponentInit, ComponentInstanceId, ComponentOrigin}
 import org.goldenport.cncf.context.{CorrelationId, ExecutionContext, GlobalContext, GlobalRuntimeContext, ObservabilityContext, PrincipalId, SpanId, TraceId}
 import org.goldenport.cncf.log.LogBackendHolder
+import org.goldenport.cncf.spi.{ResolvedSpiMember, SpiMemberMetadata}
+import org.goldenport.cncf.spi.ai.runner.*
 import org.goldenport.cncf.security.{AuthenticationProvider, AuthenticationRequest, AuthenticationResult, IngressSecurityResolver, SecuritySubject}
 import org.goldenport.cncf.subsystem.{GenericSubsystemAuthenticationBinding, GenericSubsystemAuthenticationProviderBinding, GenericSubsystemComponentBinding, GenericSubsystemDescriptor, GenericSubsystemSecurityBinding, Subsystem}
 import org.goldenport.datatype.{ContentType, MimeType}
@@ -45,6 +47,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
   final class Producer extends Component {
     private var _calls = Vector.empty[Capture]
     private var _response: Option[Consequence[OperationResponse]] = None
+    private var _responses = Vector.empty[Consequence[OperationResponse]]
     val metadata: OperationResponse = OperationResponse(Record.data(
       "materialRef" -> materialRef,
       "title" -> "Synthetic evidence",
@@ -75,11 +78,16 @@ private[knowledgeworkbench] object MaterialWorkFixture {
     ))
 
     def calls: Vector[Capture] = _calls
-    def respondWith(response: Consequence[OperationResponse]): Unit = _response = Some(response)
+    def respondWith(response: Consequence[OperationResponse]): Unit = { _response = Some(response); _responses = Vector.empty }
+    def respondInOrder(responses: Vector[Consequence[OperationResponse]]): Unit = _responses = responses
 
     def receive(request: Request, context: ExecutionContext): Consequence[OperationResponse] = {
       _calls = _calls :+ Capture(request, SecuritySubject.current(using context), context)
-      _response.getOrElse(Consequence.success(request.operation match {
+      if (_responses.nonEmpty) {
+        val response = _responses.head
+        _responses = _responses.tail
+        response
+      } else _response.getOrElse(Consequence.success(request.operation match {
         case "searchMaterials" => search
         case "getMaterial" => metadata
         case "readOriginal" => original
@@ -90,6 +98,32 @@ private[knowledgeworkbench] object MaterialWorkFixture {
           OperationResponse(Record.data("preparation" -> ResearchPreparation.unavailable))
       }))
     }
+  }
+
+  /** Controlled public CNCF peer; authored output never represents live model observations. */
+  final class ExtractionAiPeer extends AiRunner {
+    private var _calls = Vector.empty[(AiRecordRequest, ExecutionContext)]
+    private var _response: Consequence[AiRecordResponse] = Consequence.serviceUnavailable("Controlled AI unavailable")
+    def calls: Vector[(AiRecordRequest, ExecutionContext)] = _calls
+    private var _before_response: Option[() => Unit] = None
+    def respondWith(response: Consequence[AiRecordResponse]): Unit = _response = response
+    def beforeResponse(body: () => Unit): Unit = _before_response = Some(body)
+    def generateRecord(req: AiRecordRequest)(using context: ExecutionContext): Consequence[AiRecordResponse] = {
+      _calls = _calls :+ (req -> context)
+      val requirement = req.requirement
+      if (requirement.provider.nonEmpty || requirement.model.nonEmpty || requirement.purpose != Some("structured-extraction") || !requirement.purposeRequired || requirement.tools.nonEmpty)
+        Consequence.configurationInvalid("Controlled Textus AI peer requires purpose-only selection")
+      else {
+        val callback = _before_response
+        _before_response = None
+        callback.foreach(_())
+        _response
+      }
+    }
+    def generate(req: AiGenerateRequest)(using ExecutionContext): Consequence[AiGenerateResponse] =
+      Consequence.serviceUnavailable("Controlled peer supports only record generation")
+    def chat(req: AiChatRequest)(using ExecutionContext): Consequence[AiChatResponse] =
+      Consequence.serviceUnavailable("Controlled peer supports only record generation")
   }
 
   private final case class ProducerOperation(opname: String, producer: Producer) extends spec.OperationDefinition {
@@ -128,6 +162,17 @@ private[knowledgeworkbench] object MaterialWorkFixture {
   }
 
   private final class FixtureComponent extends KnowledgeWorkbenchComponent {
+    override def componentDescriptors: Vector[ComponentDescriptor] =
+      super.componentDescriptors.map { descriptor =>
+        descriptor.copy(entityRuntimeDescriptors = descriptor.entityRuntimeDescriptors.map { declaration =>
+          if (declaration.collectionId == org.simplemodeling.textus.knowledgeworkbench.entity.InformationCandidate.collectionId)
+            declaration.copy(
+              revisionRepresentation = Some(org.goldenport.cncf.entity.EntityRevisionRepresentation.Detached),
+              concurrencyPolicy = Some(org.goldenport.cncf.entity.EntityConcurrencyPolicy.Optimistic))
+          else declaration
+        })
+      }
+
     override def authenticationProviders: Vector[AuthenticationProvider] = Vector(FixtureProvider)
     override def mcpReadyServices: Set[String] = Set.empty
   }
@@ -138,7 +183,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
       component_core(KnowledgeWorkbenchComponent.name, KnowledgeWorkbenchComponent.componentId)
   }
 
-  final class Session(val component: KnowledgeWorkbenchComponent, val producer: Producer, val subsystem: Subsystem, val root: Path) {
+  final class Session(val component: KnowledgeWorkbenchComponent, val producer: Producer, val subsystem: Subsystem, val root: Path, val ai: ExtractionAiPeer = new ExtractionAiPeer) {
     private var _contexts = Vector.empty[ExecutionContext]
     def contexts: Vector[ExecutionContext] = _contexts
 
@@ -256,17 +301,21 @@ private[knowledgeworkbench] object MaterialWorkFixture {
   }
 
   // This fixture serializes its owned process-global bootstrap lifecycle.
-  def withSession[A](includeProducer: Boolean = true)(body: Session => A): A = synchronized {
+  def withSession[A](includeProducer: Boolean = true, extractionPolicy: Boolean = false, includeAi: Boolean = false, purposeModel: String = "authored-model")(body: Session => A): A = synchronized {
     val previousruntime = GlobalRuntimeContext.current
     val previousglobal = Try(GlobalContext.globalContext).toOption
     val previouslog = LogBackendHolder.backend
     val workroot = Files.createDirectories(Path.of("target/material-work/work").toAbsolutePath.normalize())
     val root = Files.createTempDirectory(workroot, "session-")
     try {
-      val config = io.circe.Json.obj(
+      val baseconfig = io.circe.Json.obj(
         configurationKey -> io.circe.Json.fromString(root.resolve("data").toString),
         "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.policy" -> io.circe.Json.fromString("local-default")
       )
+      val config = if (extractionPolicy) baseconfig.mapObject(_.add("textus.workbench.extraction.provider", Json.fromString("fixture"))
+        .add("textus.workbench.extraction.model", Json.fromString("authored-model"))
+        .add("textus.ai.purpose-bindings.structured-extraction.provider", Json.fromString("fixture"))
+        .add("textus.ai.purpose-bindings.structured-extraction.model", Json.fromString(purposeModel))) else baseconfig
       Files.writeString(Files.createDirectories(root.resolve(".textus")).resolve("config.json"), config.noSpaces, StandardCharsets.UTF_8)
       val testdescriptor = root.resolve("test.yaml")
       Files.writeString(testdescriptor, """kind: test-descriptor
@@ -318,7 +367,14 @@ private[knowledgeworkbench] object MaterialWorkFixture {
             )
           ))))
         ))
-        body(new Session(component, producer, handle.subsystem, root))
+        val ai = new ExtractionAiPeer
+        if (includeAi) {
+          val socket = component.port.get[AiRunnerSocketSet].get
+          val aiid = ComponentId("org.simplemodeling.textus.AiRuntime")
+          socket.installSpiMembers(Vector(ResolvedSpiMember(ai, SpiMemberMetadata("ai-runner", aiid.name,
+            ComponentInstanceId.default(aiid), isDefault = true))))
+        }
+        body(new Session(component, producer, handle.subsystem, root, ai))
       } finally handle.close()
     } finally {
       GlobalRuntimeContext.current = previousruntime
