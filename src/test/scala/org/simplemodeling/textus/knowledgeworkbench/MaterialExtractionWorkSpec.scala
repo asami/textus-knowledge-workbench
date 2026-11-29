@@ -102,6 +102,24 @@ final class MaterialExtractionWorkSpec extends AnyWordSpec with Matchers with Gi
         }
       }
 
+      "consume Lake's public JSON preparation wrapper through extraction and revalidate it under the same caller" in {
+        Given("a controlled canonical preparation in the public Lake JSON wrapper and an authored AI response")
+        withSession(extractionPolicy = true, includeAi = true) { session =>
+          session.producer.respondWith(Consequence.success(OperationResponse.Json(Json.obj("preparation" -> Evidence.ready))))
+          session.ai.respondWith(Consequence.success(_response()))
+          When("the authenticated caller invokes the public extraction operation")
+          val result = _result(session.execute("extractMaterial", _fields).TAKE)
+          Then("a native unreviewed Candidate is created after the same caller re-reads the preparation")
+          result.created shouldBe true
+          result.candidate.decisions shouldBe empty
+          result.candidate.structured.get.research.get.subjects.map(_.id) shouldBe Vector("reading-1", "reading-2")
+          session.producer.calls.map(_.request.operation) shouldBe Vector("getMaterialPreparation", "getMaterialPreparation")
+          session.producer.calls.map(_.subject.subjectId).distinct shouldBe Vector(owner)
+          session.ai.calls should have size 1
+          SecuritySubject.current(using session.ai.calls.head._2).subjectId shouldBe owner
+        }
+      }
+
       "preserve ordered statement, figure, diagram, table and graph subjects with generated interpretation explicitly distinguished" in {
         Given("controlled authored typed research subjects including synthetic table/graph order")
         val typed = StructuredCandidateTargetSpec.research().research.get.subjects
@@ -216,6 +234,42 @@ final class MaterialExtractionWorkSpec extends AnyWordSpec with Matchers with Gi
             failed shouldBe a[Consequence.Failure[?]]
           }
           session.ai.calls shouldBe empty
+          session.candidates().TAKE shouldBe before
+        }
+      }
+
+      "reject missing or non-object public JSON preparation before AI or proposal writes" in {
+        Given("Lake JSON responses without a canonical preparation object")
+        val wrappers = Vector(Json.obj(), Json.obj("preparation" -> Json.Null),
+          Json.obj("preparation" -> Json.fromString("invalid")), Json.arr())
+        withSession(extractionPolicy = true, includeAi = true) { session =>
+          val before = session.candidates().TAKE
+          wrappers.foreach { wrapper =>
+            session.producer.respondWith(Consequence.success(OperationResponse.Json(wrapper)))
+            When("the public extraction operation receives the malformed wrapper")
+            val failed = session.execute("extractMaterial", _fields)
+            Then("it fails closed before AI and persistence")
+            failed shouldBe a[Consequence.Failure[?]]
+          }
+          session.ai.calls shouldBe empty
+          session.candidates().TAKE shouldBe before
+        }
+      }
+
+      "reject a changed public JSON preparation after inference" in {
+        Given("a ready public JSON wrapper that changes on revalidation")
+        val changed = Evidence.ready.mapObject(_.add("revision", Json.fromLong(3)))
+        withSession(extractionPolicy = true, includeAi = true) { session =>
+          session.producer.respondInOrder(Vector(
+            Consequence.success(OperationResponse.Json(Json.obj("preparation" -> Evidence.ready))),
+            Consequence.success(OperationResponse.Json(Json.obj("preparation" -> changed)))))
+          session.ai.respondWith(Consequence.success(_response()))
+          val before = session.candidates().TAKE
+          When("the public extraction operation re-reads the preparation after controlled inference")
+          val failed = session.execute("extractMaterial", _fields)
+          Then("it fails without persisting a Candidate")
+          failed shouldBe a[Consequence.Failure[?]]
+          session.ai.calls should have size 1
           session.candidates().TAKE shouldBe before
         }
       }

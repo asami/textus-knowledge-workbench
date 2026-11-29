@@ -64,9 +64,12 @@ private[knowledgeworkbench] object MaterialExtractionWorkActions {
     for {
       response <- MaterialWorkServiceFactory.dispatchPreparation(core, "getMaterialPreparation", List(
         Property("preparedMaterialId", selected.preparedMaterialId, None)))
-      record <- _record(response)
-      document <- record.getAny("preparation").collect { case json: Json => json }
-        .map(Consequence.success).getOrElse(Consequence.serviceUnavailable("Canonical Lake preparation representation is unavailable"))
+      document <- (response match {
+        case OperationResponse.Json(json) => json.hcursor.downField("preparation").focus
+        case OperationResponse.RecordResponse(record) => record.getAny("preparation").collect { case json: Json => json }
+        case _ => None
+      }).filter(_.isObject).map(Consequence.success)
+        .getOrElse(Consequence.serviceUnavailable("Canonical Lake preparation representation is unavailable"))
       prepared <- MaterialExtractionWork.prepare(selected, document)
     } yield prepared
 
