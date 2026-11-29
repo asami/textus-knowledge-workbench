@@ -14,7 +14,8 @@ import org.simplemodeling.textus.knowledgeworkbench.{value as workbenchvalue}
 
 /* Controlled authored observations and outputs. No report-414 OCR, live AI or visual ingestion.
  * @since   Nov. 28, 2026
- * @version Nov. 28, 2026
+ *  version Nov. 28, 2026
+ * @version Nov. 29, 2026
  */
 final class MaterialExtractionWorkSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   import MaterialWorkFixture.*
@@ -262,6 +263,65 @@ final class MaterialExtractionWorkSpec extends AnyWordSpec with Matchers with Gi
     }
 
     "use native proposal correspondence for resends" which {
+      "resolve the Curator exact key from consumer and owner scopes under the same authenticated principal" in {
+        Given("the Curator failure's exact key and caller, native detached optimistic Candidate storage, and controlled authored extraction peers")
+        val producerref = "jp.go.nict.HeritageCurator/heritage-research-v1"
+        val proposalid = "subjects-1"
+        val caller = Some("controlled-session")
+        val fields = _replace(_replace(_fields, "producerRef", producerref), "proposalId", proposalid)
+        val keys = Vector[(String, Any)]("producerRef" -> producerref, "proposalId" -> proposalid)
+        withSession(extractionPolicy = true, includeAi = true, consumerScope = true) { session =>
+          _ready(session)
+          When("the consumer extracts, reopens by id and queries the exact key through both public Workbench scope routes")
+          val first = _result(session.execute("extractMaterial", fields, sessionId = caller).TAKE)
+          val reopened = workbenchvalue.CandidateWorkResult.createC(_record(session.execute("getCandidateWork",
+            Vector("id" -> first.candidate.id.print), sessionId = caller, service = "Candidate").TAKE)).TAKE
+          val consumercontext = session.context(caller).TAKE
+          val ownercontext = session.context(caller, ownerScope = true).TAKE
+          val request = session.request("findCandidateByProposal", keys, service = "Candidate")
+          val consumerresponse = session.subsystem.executeOperationResponseInChildContext(request, consumercontext)
+          val ownerresponse = session.subsystem.executeOperationResponseInChildContext(request, ownercontext)
+          val consumerresult = consumerresponse.flatMap(response => workbenchvalue.FindCandidateByProposalResult.createC(_record(response)))
+          val ownerresult = ownerresponse.flatMap(response => workbenchvalue.FindCandidateByProposalResult.createC(_record(response)))
+          Then("both read-only exact-key routes return the same persisted typed target rather than losing correspondence after id reopen")
+          withClue(s"HC3-02 producerRef=$producerref; proposalId=$proposalid; expectedId=${first.candidate.id.print}; registeredProducer=${first.candidate.producerRef}; registeredProposal=${first.candidate.proposalId}; reopenedProducer=${reopened.candidate.producerRef}; reopenedProposal=${reopened.candidate.proposalId}; consumerPrincipal=${SecuritySubject.current(using consumercontext).subjectId}; ownerPrincipal=${SecuritySubject.current(using ownercontext).subjectId}; consumerResponse=$consumerresponse; ownerResponse=$ownerresponse; consumerDecoded=$consumerresult; ownerDecoded=$ownerresult: ") {
+            first.created shouldBe true
+            first.candidate.producerRef.map(_.value) shouldBe Some(producerref)
+            first.candidate.proposalId.map(_.value) shouldBe Some(proposalid)
+            reopened.candidate.producerRef shouldBe first.candidate.producerRef
+            reopened.candidate.proposalId shouldBe first.candidate.proposalId
+            reopened.candidate.structured shouldBe first.candidate.structured
+            reopened.state shouldBe "Draft"
+            SecuritySubject.current(using consumercontext).subjectId shouldBe "heritage-controlled-owner"
+            SecuritySubject.current(using ownercontext).subjectId shouldBe "heritage-controlled-owner"
+            consumerresult.isSuccess shouldBe true
+            ownerresult.isSuccess shouldBe true
+            consumerresult.TAKE.candidate.map(_.id) shouldBe Some(first.candidate.id)
+            ownerresult.TAKE.candidate.map(_.id) shouldBe Some(first.candidate.id)
+            consumerresult.TAKE.candidate.flatMap(_.structured) shouldBe first.candidate.structured
+            ownerresult.TAKE.candidate.flatMap(_.structured) shouldBe first.candidate.structured
+          }
+          When("the same consumer queries an absent key, resends extraction and resends the retained original proposal")
+          val absent = workbenchvalue.FindCandidateByProposalResult.createC(_record(session.execute("findCandidateByProposal",
+            _replace(keys, "proposalId", "subjects-absent"), sessionId = caller, service = "Candidate").TAKE)).TAKE
+          val repeated = _result(session.execute("extractMaterial", fields, sessionId = caller).TAKE)
+          val registered = _result(session.execute("registerProposal",
+            Vector("proposalJson" -> first.candidate.originalProposal.get.value), sessionId = caller, service = "Candidate").TAKE)
+          Then("absence stays absent and both reentries retain one unreviewed incumbent without another AI invocation")
+          absent.candidate shouldBe None
+          Vector(repeated, registered).foreach { result =>
+            result.created shouldBe false
+            result.candidate.id shouldBe first.candidate.id
+            result.candidate.originalProposal shouldBe first.candidate.originalProposal
+            result.candidate.structured shouldBe first.candidate.structured
+            result.candidate.decisions shouldBe empty
+          }
+          session.ai.calls should have size 1
+          session.producer.calls.map(_.subject.subjectId).distinct shouldBe Vector("heritage-controlled-owner")
+          SecuritySubject.current(using session.ai.calls.head._2).subjectId shouldBe "heritage-controlled-owner"
+        }
+      }
+
       "return the durable incumbent without another AI call and reject changed intent under the same key" in {
         Given("one successfully persisted unreviewed extraction, whose response could have been lost")
         withSession(extractionPolicy = true, includeAi = true) { session =>

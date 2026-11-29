@@ -29,7 +29,8 @@ import org.simplemodeling.textus.knowledgeworkbench.impl.KnowledgeWorkbenchParti
  * Synthetic producer evidence only; actual TKL acceptance belongs to integration.
  *
  * @since   Oct. 21, 2026
- * @version Oct. 22, 2026
+ *  version Oct. 22, 2026
+ * @version Nov. 29, 2026
  */
 private[knowledgeworkbench] object MaterialWorkFixture {
   val producerName = "org.simplemodeling.textus.KnowledgeLake"
@@ -157,6 +158,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
       Consequence.success(request.sessionId.flatMap {
         case `ownerSession` => Some(AuthenticationResult(PrincipalId(owner)))
         case `otherSession` => Some(AuthenticationResult(PrincipalId(otherSubject)))
+        case "controlled-session" => Some(AuthenticationResult(PrincipalId("heritage-controlled-owner")))
         case _ => None
       })
   }
@@ -183,7 +185,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
       component_core(KnowledgeWorkbenchComponent.name, KnowledgeWorkbenchComponent.componentId)
   }
 
-  final class Session(val component: KnowledgeWorkbenchComponent, val producer: Producer, val subsystem: Subsystem, val root: Path, val ai: ExtractionAiPeer = new ExtractionAiPeer) {
+  final class Session(val component: KnowledgeWorkbenchComponent, val producer: Producer, val subsystem: Subsystem, val root: Path, val ai: ExtractionAiPeer = new ExtractionAiPeer, val consumer: Option[Component] = None) {
     private var _contexts = Vector.empty[ExecutionContext]
     def contexts: Vector[ExecutionContext] = _contexts
 
@@ -191,8 +193,9 @@ private[knowledgeworkbench] object MaterialWorkFixture {
       Request.of(component = component.name, service = service, operation = operation,
         properties = fields.map { case (name, value) => Property(name, value, None) }.toList)
 
-    def context(sessionId: Option[String] = Some(ownerSession)): Consequence[ExecutionContext] = {
-      val base = ExecutionContext.create().withScope(component.scopeContext)
+    def context(sessionId: Option[String] = Some(ownerSession), ownerScope: Boolean = false): Consequence[ExecutionContext] = {
+      val scopecomponent = if (ownerScope) component else consumer.getOrElse(component)
+      val base = ExecutionContext.create().withScope(scopecomponent.scopeContext)
       val attributes = sessionId.map(value => Map("x-textus-session" -> value)).getOrElse(Map.empty[String, String])
       IngressSecurityResolver.resolve(base, attributes).map { admitted =>
         ExecutionContext.withObservabilityContext(admitted.executionContext, ObservabilityContext(
@@ -301,7 +304,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
   }
 
   // This fixture serializes its owned process-global bootstrap lifecycle.
-  def withSession[A](includeProducer: Boolean = true, extractionPolicy: Boolean = false, includeAi: Boolean = false, purposeModel: String = "authored-model")(body: Session => A): A = synchronized {
+  def withSession[A](includeProducer: Boolean = true, extractionPolicy: Boolean = false, includeAi: Boolean = false, purposeModel: String = "authored-model", consumerScope: Boolean = false)(body: Session => A): A = synchronized {
     val previousruntime = GlobalRuntimeContext.current
     val previousglobal = Try(GlobalContext.globalContext).toOption
     val previouslog = LogBackendHolder.backend
@@ -343,6 +346,17 @@ private[knowledgeworkbench] object MaterialWorkFixture {
         val component = FixtureFactory.createPrimaryC(ComponentCreate(handle.subsystem, ComponentOrigin.Builtin, Vector(descriptor)))
           .TAKE.asInstanceOf[KnowledgeWorkbenchComponent]
         handle.subsystem.add(component)
+        // Scope-only synthetic consumer: this does not load or replace Curator's implementation.
+        val consumer = if (consumerScope) {
+          val consumerid = ComponentId("jp.go.nict.HeritageCurator")
+          val consumercomponent = new Component {}
+          consumercomponent.initialize(ComponentInit(handle.subsystem, Component.Core.create(
+            name = consumerid.name, componentId = consumerid,
+            instanceId = ComponentInstanceId.default(consumerid),
+            protocol = Protocol(services = spec.ServiceDefinitionGroup(Vector.empty))), ComponentOrigin.Builtin))
+          handle.subsystem.add(consumercomponent)
+          Some(consumercomponent)
+        } else None
         val producer = new Producer
         if (includeProducer) {
           val producerid = ComponentId(producerName)
@@ -360,7 +374,8 @@ private[knowledgeworkbench] object MaterialWorkFixture {
         handle.subsystem.withDescriptor(GenericSubsystemDescriptor(
           path = root.resolve("subsystem.yaml"), subsystemName = handle.subsystem.name,
           componentBindings = Vector(GenericSubsystemComponentBinding(component.name)) ++
-            (if (includeProducer) Vector(GenericSubsystemComponentBinding(producerName)) else Vector.empty),
+            (if (includeProducer) Vector(GenericSubsystemComponentBinding(producerName)) else Vector.empty) ++
+            consumer.toVector.map(comp => GenericSubsystemComponentBinding(comp.name)),
           security = Some(GenericSubsystemSecurityBinding(authentication = Some(GenericSubsystemAuthenticationBinding(
             convention = Some("enabled"), fallbackPrivilege = Some("disabled"), providers = Vector(
               GenericSubsystemAuthenticationProviderBinding(name = FixtureProvider.name, component = component.name, enabled = Some(true))
@@ -374,7 +389,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
           socket.installSpiMembers(Vector(ResolvedSpiMember(ai, SpiMemberMetadata("ai-runner", aiid.name,
             ComponentInstanceId.default(aiid), isDefault = true))))
         }
-        body(new Session(component, producer, handle.subsystem, root, ai))
+        body(new Session(component, producer, handle.subsystem, root, ai, consumer))
       } finally handle.close()
     } finally {
       GlobalRuntimeContext.current = previousruntime
