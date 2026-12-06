@@ -102,13 +102,13 @@ and [architecture](docs/notes/architecture.md) for scope and acceptance boundari
 
 Prerequisites are Java compatible with the Scala/SBT toolchain, SBT `1.9.7`,
 Cozy `0.3.3-SNAPSHOT` on `PATH`, sbt-cozy `0.1.18-SNAPSHOT`, CNCF
-`0.5.3-SNAPSHOT`, Scala `3.3.8` and ScalaTest `3.2.19`. The build uses local
+`0.5.6-SNAPSHOT`, Scala `3.3.8` and ScalaTest `3.2.19`. The build uses local
 Ivy, local Maven and SimpleModeling repositories. Override the sbt-cozy version
 with `-Dsbt.cozy.version=...` or `SBT_COZY_VERSION` when required.
 
 The CNCF version is explicitly declared in `project.yaml` under
 `build.dependencies.compile`, currently as
-`org.goldenport::goldenport-cncf:0.5.3-SNAPSHOT`. This declaration is the sole
+`org.goldenport::goldenport-cncf:0.5.6-SNAPSHOT`. This declaration is the sole
 version selection. Build settings reject a missing CNCF dependency, a blank
 version or multiple CNCF compile declarations as a configuration error before
 dependency resolution. `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT`,
@@ -256,9 +256,11 @@ closure remain governed by the execution checklist. STEP-4's local binding is
 
 Phase 1.1 adds explicit `Candidate.admitCandidateWork` and
 `confirmCandidateAdmission`, using KnowledgeHub's public Information Operations.
-The authored assembly now includes KnowledgeHub `0.1.0-SNAPSHOT`; install its
-matching CAR through the normal component repository. No Maven implementation
-JAR is required. A reserved native Information identity is saved before submission;
+The current assembly selects `jp.go.nict.KnowledgeHub:0.1.0-SNAPSHOT`.
+Install the `nict-knowledge-hub` CAR through the normal component repository.
+For an existing deployment, retain the Hub application's datastore connection
+under `textus.component.jp.go.nict.knowledge-hub.datastores.application`.
+A reserved native Information identity is saved before submission;
 uncertain outcomes are resolved only by lookup of that identity, without resend.
 See the [Admission contract](docs/spec/candidate-information-admission.md) and
 [user guide](src/main/car/manual/user-guide.md). Integration tests select the actual

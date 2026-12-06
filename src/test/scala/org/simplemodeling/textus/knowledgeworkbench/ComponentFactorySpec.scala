@@ -22,7 +22,8 @@ import org.scalatest.wordspec.AnyWordSpec
 
 /*
  * @since   Oct.  3, 2026
- * @version Oct. 30, 2026
+ *  version Oct. 30, 2026
+ * @version Dec.  7, 2026
  */
 final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhenThen {
   private val _foundation = afterWord(
@@ -121,7 +122,7 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
             Then("the canonical Workbench exposes both Candidate operations, the canonical Lake and Hub are present, and the fixed-user execution profile is admitted")
             component.componentId shouldBe KnowledgeWorkbenchComponent.componentId
             subsystem.findComponent(ComponentId("org.simplemodeling.textus.KnowledgeLake")).isDefined shouldBe true
-            subsystem.findComponent(ComponentId("org.simplemodeling.textus.KnowledgeHub")).isDefined shouldBe true
+            subsystem.findComponent(ComponentId("jp.go.nict.KnowledgeHub")).isDefined shouldBe true
             component.operationDefinitions.map(_.name) should contain allOf (
               "registerCandidate",
               "listCandidates"
@@ -182,7 +183,7 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
     val root = Files.createTempDirectory(
       Files.createDirectories(_repository_root.resolve("target/workbench-assembly-spec")), "case-")
     val workbench = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
-    val hub = "textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application"
+    val hub = "textus.component.jp.go.nict.knowledge-hub.datastores.application"
     ResolvedConfiguration(
       Configuration(Map(
         RuntimeConfig.repositoryDirKey -> ConfigurationValue.StringValue(
@@ -202,8 +203,8 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
   private def _repository_root: Path = Path.of(".").toAbsolutePath.normalize()
 
   private def _hub_car: Path = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-    Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-      "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
+    Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/jp/go/nict/" +
+      "nict-knowledge-hub/0.1.0-SNAPSHOT/nict-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
 
   private def _lake_repository_root: Path = Path.of(
     sys.props.getOrElse(

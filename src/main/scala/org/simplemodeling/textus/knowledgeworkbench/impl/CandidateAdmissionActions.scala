@@ -12,7 +12,7 @@ import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent
 
 /*
  * @since   Oct. 28, 2026
- * @version Oct. 28, 2026
+ * @version Dec.  7, 2026
  */
 private[impl] object CandidateAdmissionActions {
   import KnowledgeWorkbenchComponent.CandidateService.*
@@ -33,7 +33,7 @@ private[impl] object CandidateAdmissionActions {
     core.component.flatMap(_.subsystem) match {
       case None => Consequence.serviceUnavailable("KnowledgeHub owning subsystem is unavailable")
       case Some(subsystem) => subsystem.executeOperationResponseInChildContext(Request.of(
-        component = "org.simplemodeling.textus.KnowledgeHub", service = "Information",
+        component = "jp.go.nict.KnowledgeHub", service = "Information",
         operation = operation, properties = properties), core.executionContext).flatMap {
           case OperationResponse.RecordResponse(record) => Consequence.success(record)
           case _ => Consequence.stateConflict("KnowledgeHub did not return a confirmed Information result")

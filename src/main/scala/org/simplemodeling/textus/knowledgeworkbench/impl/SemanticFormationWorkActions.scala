@@ -17,7 +17,7 @@ import KnowledgeWorkbenchComponent.SemanticWorkService.*
 
 /*
  * @since   Oct. 30, 2026
- * @version Oct. 30, 2026
+ * @version Dec.  7, 2026
  */
 object SemanticFormationWorkActions {
   def open(core: ActionCall.Core, action: SemanticWorkOpen): OpenSemanticWorkActionCall = OpenCall(core, action)
@@ -143,7 +143,7 @@ private trait SemanticWorkCallSupport extends FunctionalActionCall {
   protected final def semanticHub(operation: String, record: Record): Consequence[Record] =
     core.component.flatMap(_.subsystem) match {
       case Some(subsystem) => subsystem.executeOperationResponseInChildContext(Request.of(
-        component = "org.simplemodeling.textus.KnowledgeHub", service = "KnowledgeFormation", operation = operation,
+        component = "jp.go.nict.KnowledgeHub", service = "KnowledgeFormation", operation = operation,
         properties = record.asMap.toList.map { case (key, input) => Property(key, input, None) }), core.executionContext).flatMap {
           case OperationResponse.RecordResponse(result) => Consequence.success(result)
           case _ => Consequence.stateConflict("Hub did not return an owning semantic result")

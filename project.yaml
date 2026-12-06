@@ -16,7 +16,7 @@ build:
   cozyVersion: "0.3.3-SNAPSHOT"
   dependencies:
     compile:
-      - "org.goldenport::goldenport-cncf:0.5.3-SNAPSHOT"
+      - "org.goldenport::goldenport-cncf:0.5.6-SNAPSHOT"
       - "org.apache.poi:poi-ooxml:6.0.0"
     test:
       - "org.scalatest::scalatest:3.2.19"
@@ -38,7 +38,7 @@ packaging:
         - namespace: org.simplemodeling.textus
           id: KnowledgeLake
           abiRange: "[0.1.0,0.2.0)"
-        - namespace: org.simplemodeling.textus
+        - namespace: jp.go.nict
           id: KnowledgeHub
           abiRange: "[0.1.0,0.2.0)"
     manifest_metadata:
@@ -50,6 +50,7 @@ packaging:
         excluded: []
         tested:
           - "0.5.3-SNAPSHOT"
+          - "0.5.6-SNAPSHOT"
 
 warehouse:
   repository_artifacts:

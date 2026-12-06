@@ -18,7 +18,7 @@ import org.testcontainers.utility.DockerImageName
 /*
  * Controlled semantic work seeds are executable fixture data, never human grants.
  * @since   Oct. 30, 2026
- * @version Oct. 30, 2026
+ * @version Dec.  7, 2026
  */
 object SemanticFormationWorkFixture {
   val instant: Instant = Instant.parse("2026-10-30T00:00:00Z")
@@ -69,13 +69,13 @@ security:
     fallbackPrivilege: disabled
     providers:
       - name: controlled-semantic-work-provider
-        component: org.simplemodeling.textus.KnowledgeHub
+        component: jp.go.nict.KnowledgeHub
         enabled: true
 """)
     val handle = CncfBootstrap.initialize(BootstrapConfig(cwd = root, args = Array("--discover=classes",
       "--component-dev-dir=" + Path.of(".").toAbsolutePath.normalize(), "--textus.assembly.descriptor=" + _descriptor, "command"),
       modeHint = Some(RunMode.Command), extraComponents = subsystem => {
-        val componentid = org.goldenport.cncf.component.ComponentId("org.simplemodeling.textus.KnowledgeHub")
+        val componentid = org.goldenport.cncf.component.ComponentId("jp.go.nict.KnowledgeHub")
         val operations = Vector("proposeSemantics", "validateSemanticTarget", "formKnowledge", "getFormedKnowledge")
           .map(name => ControlledHubOperation(name, hub))
         val protocol = org.goldenport.protocol.Protocol(services = org.goldenport.protocol.spec.ServiceDefinitionGroup(Vector(

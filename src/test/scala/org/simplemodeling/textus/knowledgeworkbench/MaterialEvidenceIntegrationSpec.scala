@@ -31,7 +31,7 @@ import scala.util.Using
  * Connected public-contract acceptance. Controlled facts and real read-only facts
  * are separate cases; neither test caller claims real end-user OAuth.
  * @since   Oct. 28, 2026
- * @version Oct. 28, 2026
+ * @version Dec.  7, 2026
  */
 @org.scalatest.tags.Slow
 final class MaterialEvidenceIntegrationSpec extends AnyWordSpec with Matchers with GivenWhenThen {
@@ -344,9 +344,9 @@ object MaterialEvidenceIntegrationSpec {
       _result(subsystem, Some(token), KnowledgeWorkbenchComponent.name, "Candidate", "confirmCandidateAdmission", _selection_fields(current)*)
     def confirm(current: WorkbenchValue.CandidateWorkResult): WorkbenchValue.CandidateWorkResult = _work(confirmResult(current))
     def information(id: String): Record =
-      _record(_result(subsystem, Some(token), "org.simplemodeling.textus.KnowledgeHub", "Information", "getInformation", "id" -> id).TAKE)
+      _record(_result(subsystem, Some(token), "jp.go.nict.KnowledgeHub", "Information", "getInformation", "id" -> id).TAKE)
     def completeOriginalOwningWrite(request: Record): Unit = {
-      _result(subsystem, Some(token), "org.simplemodeling.textus.KnowledgeHub", "Information", "admitInformation", request.asMap.toVector*).TAKE
+      _result(subsystem, Some(token), "jp.go.nict.KnowledgeHub", "Information", "admitInformation", request.asMap.toVector*).TAKE
       ()
     }
     def original(materialRef: String, resourceId: String): Array[Byte] = {
@@ -420,8 +420,8 @@ object MaterialEvidenceIntegrationSpec {
     val lake = Path.of(sys.props.getOrElse("textus.test.knowledge-lake.repository",
       repository.resolveSibling("textus-knowledge-lake").toString)).toAbsolutePath.normalize()
     val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
+      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/jp/go/nict/" +
+        "nict-knowledge-hub/0.1.0-SNAPSHOT/nict-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
     if (live.nonEmpty) {
       val httpplan = Json.obj("schema" -> Json.fromString("cncf.runtime-http-execution.v1"),
         "baseUrl" -> Json.fromString("https://www.googleapis.com/"),
@@ -446,9 +446,9 @@ object MaterialEvidenceIntegrationSpec {
         .map { case (key, input) => s"      $key: ${Json.fromString(input).noSpaces}\n" }.mkString
       "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.0-SNAPSHOT\n    config:\n" + config
     }.getOrElse("")
-    val hubcomponent = if (includehub) "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n" else ""
+    val hubcomponent = if (includehub) "  - namespace: jp.go.nict\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n" else ""
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
-    val hubprefix = "textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application"
+    val hubprefix = "textus.component.jp.go.nict.knowledge-hub.datastores.application"
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, s"""subsystem: material-evidence-integration-spec
 version: 0.1.0-SNAPSHOT

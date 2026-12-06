@@ -18,7 +18,7 @@ import org.scalatest.wordspec.AnyWordSpec
 
 /*
  * @since   Oct. 28, 2026
- * @version Oct. 28, 2026
+ * @version Dec.  7, 2026
  */
 final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   "Candidate Information Admission" should {
@@ -277,7 +277,7 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
       properties = properties.map((name, input) => Property(name, input, None)).toList))
 
   private def _hub(subsystem: Subsystem, operation: String, properties: (String, Any)*): Consequence[OperationResponse] =
-    subsystem.executeOperationResponse(Request.of(component = "org.simplemodeling.textus.KnowledgeHub",
+    subsystem.executeOperationResponse(Request.of(component = "jp.go.nict.KnowledgeHub",
       service = "Information", operation = operation,
       properties = properties.map((name, input) => Property(name, input, None)).toList))
 
@@ -330,17 +330,17 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
     val lake = Path.of(sys.props.getOrElse("textus.test.knowledge-lake.repository",
       repository.resolveSibling("textus-knowledge-lake").toString)).toAbsolutePath.normalize()
     val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
+      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/jp/go/nict/" +
+        "nict-knowledge-hub/0.1.0-SNAPSHOT/nict-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
     val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml"))
     val selected = if (includehub) authored else authored.replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
+      "  - namespace: jp.go.nict\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
     val isolated = selected.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("workbench.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
+  textus.component.jp.go.nict.knowledge-hub.datastores.application.kind: sqlite
+  textus.component.jp.go.nict.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val instance = root.resolve("assembly-instance.yaml")
     Files.writeString(instance, isolated.replace("    fallbackPrivilege: disabled\n",

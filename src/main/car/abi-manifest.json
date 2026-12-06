@@ -2111,7 +2111,7 @@
         "abiRange": "[0.1.0,0.2.0)"
       },
       {
-        "namespace": "org.simplemodeling.textus",
+        "namespace": "jp.go.nict",
         "id": "KnowledgeHub",
         "abiRange": "[0.1.0,0.2.0)"
       }

@@ -31,7 +31,7 @@ import scala.concurrent.duration.*
 /*
  * Controlled producer/loopback observations are not real Google Drive or user OAuth.
  * @since   Oct. 28, 2026
- * @version Oct. 28, 2026
+ * @version Dec.  7, 2026
  */
 final class MaterialEvidenceViewsSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   import MaterialEvidenceViewsSpec.*
@@ -366,16 +366,16 @@ object MaterialEvidenceViewsSpec {
   private def _handle(root: Path): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
     val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
+      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/jp/go/nict/" +
+        "nict-knowledge-hub/0.1.0-SNAPSHOT/nict-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
     val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(
       "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.0-SNAPSHOT\n", "")
     val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("workbench.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
+  textus.component.jp.go.nict.knowledge-hub.datastores.application.kind: sqlite
+  textus.component.jp.go.nict.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, isolated.replace("    fallbackPrivilege: disabled\n",
