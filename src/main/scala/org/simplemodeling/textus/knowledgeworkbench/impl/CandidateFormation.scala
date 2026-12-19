@@ -8,7 +8,8 @@ import org.simplemodeling.textus.knowledgeworkbench.{entity, value}
 
 /*
  * @since   Oct. 27, 2026
- * @version Oct. 28, 2026
+ *  version Oct. 28, 2026
+ * @version Nov. 28, 2026
  */
 private[knowledgeworkbench] object CandidateFormation {
   def target(candidate: entity.InformationCandidate): Option[value.CandidateApprovalTarget] =
@@ -47,7 +48,7 @@ private[knowledgeworkbench] object CandidateFormation {
         Consequence.argumentFieldInvalid("clearStructured", "clear or replace structured target, not both", "conflicting intent")
       else Consequence.unit
       _ <- _references(candidate)
-      _ <- candidate.structured.fold(Consequence.unit)(validateStructured)
+      _ <- validateCandidateStructure(candidate)
       _ <- _reason(input.reason.value)
       selected <- target(candidate).map(Consequence.success).getOrElse(
         Consequence.stateConflict("Candidate content is required"))
@@ -78,9 +79,129 @@ private[knowledgeworkbench] object CandidateFormation {
         x.workbookCells.forall(c => _nonblank_(c.sheet) && _nonblank_(c.row) && _nonblank_(c.column)) &&
         x.originalBooks.forall(b => _nonblank_(b.reference) && _optional_(b.page)) &&
         x.derivation.forall(d => _nonblank_(d.adapterId) && _nonblank_(d.adapterVersion) &&
-          _nonblank_(d.profileId) && _nonblank_(d.profileVersion)))
+          _nonblank_(d.profileId) && _nonblank_(d.profileVersion))) &&
+      target.research.forall(_valid_research(target, _))
     if (valid) Consequence.unit
     else Consequence.argumentFieldInvalid("structured", "valid structured target and source references", "invalid structured target")
+  }
+
+  // Both public effect paths use the same selected typed target and supplied provenance.
+  // This checks correspondence only: it performs no provider/source IO or readiness promotion.
+  def validateCandidateStructure(candidate: entity.create.InformationCandidate): Consequence[Unit] =
+    candidate.structured.fold(Consequence.unit) { target =>
+      validateStructured(target).flatMap(_ => _research_provenance(target,
+        candidate.evidenceRefs, candidate.preparedMaterialRefs, candidate.sourceRunRef,
+        candidate.sourceContextRef.toVector))
+    }
+
+  def validateCandidateStructure(candidate: entity.InformationCandidate): Consequence[Unit] =
+    candidate.structured.fold(Consequence.unit) { target =>
+      validateStructured(target).flatMap(_ => _research_provenance(target,
+        candidate.evidenceRefs, candidate.preparedMaterialRefs, candidate.sourceRunRef,
+        candidate.sourceContextRef.toVector ++ candidate.groundingRefs ++ candidate.mappingRefs))
+    }
+
+  private def _research_provenance(
+    target: value.InformationStructuredTarget,
+    evidence: Vector[value.ProposalReference],
+    prepared: Vector[value.ProposalReference],
+    run: Option[value.ProposalReference],
+    context: Vector[value.ProposalReference]
+  ): Consequence[Unit] = {
+    val valid = target.research.forall(_.supports.forall { support =>
+      evidence.count(_.id == support.sourceObservation.id) == 1 &&
+        evidence.contains(support.sourceObservation) &&
+        (support.visualRefs ++ support.derivedRefs).forall(reference =>
+          evidence.count(_.id == reference.id) == 1 && evidence.contains(reference)) &&
+        support.contextRefs.forall(reference =>
+          (evidence ++ context).count(_.id == reference.id) == 1 && (evidence ++ context).contains(reference)) &&
+        support.preparedMaterialRef.forall(reference =>
+          reference.kind == "prepared-material" && prepared.count(_.id == reference.id) == 1 && prepared.contains(reference)) &&
+        support.processingRunRef.forall(reference =>
+          reference.kind == "processing-run" && run.contains(reference) && support.preparedMaterialRef.nonEmpty)
+    })
+    if (valid) Consequence.unit
+    else Consequence.argumentFieldInvalid("structured.research", "exact retained evidence/material/run correspondence", "inconsistent research provenance")
+  }
+
+  private def _valid_research(target: value.InformationStructuredTarget, research: value.InformationResearchTarget): Boolean = {
+    def _nonblank_(text: String): Boolean = text.trim.nonEmpty
+    def _optional_(text: Option[String]): Boolean = text.forall(_nonblank_)
+    def _unique_(ids: Vector[String]): Boolean = ids.forall(_nonblank_) && ids.distinct.size == ids.size
+    def _reference_(reference: value.ProposalReference): Boolean =
+      _nonblank_(reference.id) && _nonblank_(reference.kind) &&
+        Vector(reference.revision, reference.snapshotRef, reference.retrievalState,
+          reference.retentionUntil, reference.limitation).flatten.forall(_nonblank_)
+    def _reading_(reading: value.InformationResearchReading): Boolean =
+      _nonblank_(reading.original) && _optional_(reading.normalized) && _optional_(reading.uncertainty)
+    def _axis_fits_(start: BigDecimal, extent: BigDecimal): Boolean = {
+      val first = start.bigDecimal
+      val second = extent.bigDecimal
+      val (larger, smaller) = if (first.compareTo(second) >= 0) (first, second) else (second, first)
+      val one = java.math.BigDecimal.ONE
+      val half = new java.math.BigDecimal("0.5")
+      // Two values at most one half fit without scale-aligning an exact sum.
+      larger.compareTo(half) <= 0 ||
+        (larger.compareTo(one) <= 0 && smaller.compareTo(one.subtract(larger)) <= 0)
+    }
+    def _region_(region: value.InformationResearchRegion): Boolean =
+      region.x >= 0 && region.y >= 0 && region.width > 0 && region.height > 0 &&
+        _axis_fits_(region.x, region.width) && _axis_fits_(region.y, region.height) &&
+        region.origin == "top-left" && Vector(0, 90, 180, 270).contains(region.rotation)
+    def _table_(table: value.InformationResearchTable): Boolean = {
+      val rows = table.rows.map(_.id)
+      val columns = table.columns.map(_.id)
+      val pairs = table.cells.map(cell => (cell.rowId, cell.columnId))
+      rows.nonEmpty && columns.nonEmpty && _unique_(rows) && _unique_(columns) &&
+        table.rows.forall(row => _optional_(row.label)) &&
+        table.columns.forall(column => _nonblank_(column.label) && _optional_(column.unit)) &&
+        pairs.distinct.size == pairs.size && table.cells.nonEmpty &&
+        table.cells.forall(cell => rows.contains(cell.rowId) && columns.contains(cell.columnId) &&
+          cell.readings.nonEmpty && cell.readings.forall(_reading_))
+    }
+    def _graph_(graph: value.InformationResearchGraph): Boolean = {
+      val axes = graph.axes.map(_.id)
+      val seriesids = graph.series.map(_.id)
+      val pairs = graph.points.map(point => (point.seriesId, point.id))
+      axes.nonEmpty && _unique_(axes) && graph.labels.forall(_nonblank_) && graph.legend.forall(_nonblank_) &&
+        graph.axes.forall(axis => _nonblank_(axis.label) && _optional_(axis.unit)) &&
+        seriesids.nonEmpty && _unique_(seriesids) && graph.series.forall(series =>
+          _nonblank_(series.label) && graph.points.exists(_.seriesId == series.id)) &&
+        pairs.distinct.size == pairs.size && graph.points.forall { point =>
+          val coordinates = point.coordinates.map(_.axisId)
+          seriesids.contains(point.seriesId) && _nonblank_(point.id) &&
+            _unique_(coordinates) && coordinates.toSet == axes.toSet && point.coordinates.forall(c =>
+              _nonblank_(c.original) && _optional_(c.normalized) && _optional_(c.uncertainty))
+        }
+    }
+    val subjectids = research.subjects.map(_.id)
+    val supportids = research.supports.map(_.id)
+    research.subjects.nonEmpty && research.supports.nonEmpty && _unique_(subjectids) && _unique_(supportids) &&
+      research.subjects.forall { subject =>
+        Vector("statement", "figure", "diagram", "graph", "table").contains(subject.kind.value) &&
+          Vector("sourceStatement", "authorInterpretation", "generatedHypothesis").contains(subject.basis.value) &&
+          subject.supportIds.nonEmpty && _unique_(subject.supportIds) && subject.supportIds.forall { id =>
+          research.supports.exists(support => support.id == id && support.subjectId == subject.id)
+        } && _unique_(subject.contextSubjectIds) &&
+          subject.contextSubjectIds.forall(id => id != subject.id && subjectids.contains(id)) &&
+          subject.labels.forall(_nonblank_) && _optional_(subject.caption) &&
+          subject.readings.forall(_reading_) &&
+          (subject.readings.nonEmpty || subject.caption.nonEmpty || subject.table.nonEmpty || subject.graph.nonEmpty) &&
+          subject.table.forall(table => subject.kind.value == "table" && _table_(table)) &&
+          subject.graph.forall(graph => subject.kind.value == "graph" && _graph_(graph)) &&
+          (subject.kind.value != "table" || subject.table.nonEmpty) &&
+          (subject.kind.value != "graph" || subject.graph.nonEmpty)
+      } && research.supports.forall { support =>
+        research.subjects.exists(subject => subject.id == support.subjectId && subject.supportIds.contains(support.id)) &&
+          _nonblank_(support.materialId) && _nonblank_(support.resourceId) &&
+          support.sourceObservation.kind == "source-observation" && _reference_(support.sourceObservation) &&
+          target.sources.count(source => source.materialId == support.materialId && source.resourceId == support.resourceId &&
+            source.observation.contains(support.sourceObservation.id)) == 1 &&
+          support.page >= 1 && _optional_(support.pageLabel) && support.region.forall(_region_) &&
+          (support.visualRefs ++ support.derivedRefs ++ support.contextRefs ++
+            support.preparedMaterialRef.toVector ++ support.processingRunRef.toVector).forall(_reference_) &&
+          _unique_(support.visualRefs.map(_.id)) && _unique_(support.derivedRefs.map(_.id)) && _unique_(support.contextRefs.map(_.id))
+      }
   }
 
   def decide(

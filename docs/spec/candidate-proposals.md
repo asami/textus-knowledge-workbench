@@ -184,3 +184,91 @@ the established String.trim check, without trimming the admitted string.
 Missing legacy fields remain optional. ProposalReference remains a composite
 Value carrying the supplied opaque version/retrieval facts; advisory reference
 field modeling debt does not authorize new validation constraints.
+
+
+## Typed research proposals (HC3-02 / P3-03)
+
+`structured.research` is an optional `InformationResearchTarget` in the existing
+Candidate target. Its absence preserves scalar, Book and workbook proposals.
+The same `registerProposal`, `findCandidateByProposal`, `getCandidateWork` and
+`editCandidateWork` operations own persistence and reads; there is no research
+store or additional command. Generated bindings come from the CML Value and
+POWERTYPE declarations, mirrored by the tracked public ABI manifest. Generation,
+compile, focused/full validation, independent review and development artifact/CAR
+qualification require separately observed producer execution.
+
+A research target has ordered nonempty `subjects` and `supports`. Within one
+Candidate, the durable address of a subject is `(Candidate.id, subject.id)`;
+supports have their own distinct `id`. Resend retains those exact current typed
+identities and the first `originalProposal`. The original JSON is archival input;
+it does not substitute for the effective typed target.
+
+Each `InformationResearchSubject` has a nonblank distinct `id`, closed `kind`
+(statement, figure, diagram, graph or table), and closed `basis`
+with wire values `sourceStatement`, `authorInterpretation` and
+`generatedHypothesis`, representing a source statement, author interpretation
+and generated hypothesis respectively. The basis
+records the proposed reading's origin and does not record approval. Ordered
+`supportIds` are nonempty and point to supports naming that exact `subjectId`.
+Every support is referenced by its owning subject. Ordered `contextSubjectIds`
+point to other existing subjects; dangling, duplicate and self references fail.
+Optional caption, ordered labels and readings remain exact. A subject must have
+at least one reading, caption, table or graph. A reading retains required
+`original`, optional `normalized` and optional `uncertainty` independently.
+Normalization does not overwrite or approve an original reading.
+
+Each `InformationResearchSupport` binds its subject to exact `materialId`,
+`resourceId`, typed `sourceObservation`, one-based physical PDF `page`, optional
+printed `pageLabel` and optional `region`. The observation has kind
+`source-observation` and must exactly equal one uniquely identified retained
+Candidate evidence reference. Exactly one structured source must name the same
+Material/resource pair and observation ID. Source version remains independent
+of observation-reference revision; an unknown version stays absent.
+
+Region coordinates are exact decimal normalized `x`, `y`, `width`, `height`, with
+`origin=top-left` and rotation 0, 90, 180 or 270 in the rendered orientation.
+Positions are nonnegative, extents positive and right/bottom edges at most one.
+Absent region means whole-page correspondence. A stored location is supplied
+correspondence, not a newly observed bounding box or evidence of processing.
+Actual upper page bounds and current source access remain source-owner facts.
+
+Supports retain ordered `visualRefs`, `derivedRefs` and `contextRefs`. Visual
+and derived references must exactly equal uniquely identified Candidate evidence
+references; context may also use retained source-context, grounding or mapping
+references. Optional `preparedMaterialRef` must have kind `prepared-material`
+and exactly match a unique retained Candidate PreparedMaterial reference.
+Optional `processingRunRef` must have kind `processing-run`, exactly match the
+retained Candidate source Run and accompany a PreparedMaterial reference.
+Absent references stay absent. Ambiguous IDs, mismatched reference metadata,
+unknown identities and dangling correspondence fail before persistence on both
+registration (including resend) and edit. These checks compare supplied typed
+facts; they perform no source IO, retrieval, authorization delegation, processor
+execution or readiness promotion. Native caller authorization and revisions
+continue to guard the existing operations.
+
+A table subject has an `InformationResearchTable` with ordered columns, rows
+and cells. Column and row IDs are distinct within their respective dimensions;
+each cell names one existing row/column pair once and carries ordered nonempty
+readings. Sparse tables retain their supplied cells without filling absent
+values. Columns retain labels and optional units; rows retain optional labels.
+A graph subject has `InformationResearchGraph` with ordered labels, axes,
+legend, series and points. Axes retain distinct IDs, labels and optional units;
+series have distinct IDs and labels. Each ordered point names its series and has
+an ID unique within that series; every declared series has at least one point.
+Each point retains exactly one coordinate per axis, with explicit axis IDs and
+direct original, optional normalized and optional uncertainty values. Unknown
+series, duplicate series/point pairs and unknown, missing or duplicate axes fail. Table/graph
+structures are permitted only on the matching subject kind and required for
+those kinds. Their values inherit their subject's explicit support linkage;
+row/column/point addresses remain within that subject. No graph or table order
+is reconstructed from a Map.
+
+The executable specifications add a generated ordered codec property, ordinary
+public registration/read/edit and persistent close/reopen, same-key resend,
+malformed location/identity/provenance rejection, and native decision
+invalidation. The portable report-414 fixture is authored correspondence:
+`8650` versus `9650` and `R-7` versus `R-1` stay distinct unreviewed original and
+normalized readings; the page-3 apparatus is an authored selection. All table
+and graph data and their derived references are explicitly synthetic. Declared
+available fixture references describe local authored inputs, not actual report
+extraction, actual provider observation or live model feasibility.

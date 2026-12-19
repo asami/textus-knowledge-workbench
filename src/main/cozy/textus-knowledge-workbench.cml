@@ -521,6 +521,169 @@ OperationResult
 |---------|------|--------------|
 | content | blob | 1            |
 
+#### extractMaterial
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Coordinate a bounded versioned consumer profile over exact ordered canonical ready prepared textual observations. Use the host-admitted CNCF Textus AI runner; validate the complete independently addressable research subjects and canonical support before one normal Candidate proposal registration. Revalidate preparation after AI and before persistence. Direct image/PDF input is unsupported. Never grant review, processor or Information admission authority. See docs/spec/material-extraction-work-v1.md for the closed input/output and native resend contract.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialExtractionCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| producerRef | string | 1 |
+| proposalId | string | 1 |
+| preparedMaterialId | string | 1 |
+| expectedRevision | long | 1 |
+| unitIds | json | 1 |
+| profile | json | 1 |
+| provider | string | 1 |
+| model | string | 1 |
+| inputKind | string | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+RegisterProposalResult
+
+#### prepareMaterial
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Request canonical Lake preparation for explicit ordered pages and visual regions. Validate the textus.located-material-selection/1 request without source IO, then invoke KnowledgeLake/Material/prepareMaterial in the same caller child context. Lake owns actual original authorization, format and page bounds, observation, PreparedMaterial and ProcessingRun identity, persistence and unavailable/pending/ready meaning. Return the exact preparation JSON and structured Conclusions; never infer observed provenance or readiness, allocate identities, write originals or admit Information.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| requestId | string | 1 |
+| selection | json | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
+#### getMaterialPreparation
+
+##### TYPE
+
+QUERY
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Reopen the exact Lake-issued preparation reference with the same caller through KnowledgeLake/Material/getMaterialPreparation. Lake revalidates the original and permissions. Preserve returned selection, source observation, visual and derived references, OCR uncertainties, optional observed provenance and native readiness unchanged. Missing, denied, changed and unavailable original Conclusions propagate without replay or fallback.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationQuery
+
+######## EXTENDS
+
+QueryAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| preparedMaterialId | string | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
+#### completeMaterialPreparation
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Forward an explicit producer completion to KnowledgeLake/Material/completeMaterialPreparation through the actual caller context. Lake alone admits its configured authenticated processor subject, native permissions, revision, retained run, source observation and ordered evidence. This route grants no processor authority and never promotes imported analysis, raw inspection or preview to processed readiness. No correction is reviewed and no Candidate or Information is admitted.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationCompletionCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|---|---|---|
+| preparedMaterialId | string | 1 |
+| revision | long | 1 |
+| completion | json | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
 #### previewWorkbook
 
 ##### TYPE
@@ -855,6 +1018,14 @@ MaterialRegistrationResult
 | retentionUntil | string | ? |
 | limitation | string | ? |
 
+## MaterialPreparationResult
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| preparation | json | 1 |
+
 ## MaterialWorkbookPreviewResult
 
 ### Attribute
@@ -1064,6 +1235,167 @@ MaterialRegistrationResult
 | annotations | InformationAnnotation | * |
 | contexts | InformationContext | * |
 | sources | InformationSource | * |
+| research | InformationResearchTarget | ? |
+
+## InformationResearchTarget
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| subjects | InformationResearchSubject | * |
+| supports | InformationResearchSupport | * |
+
+## InformationResearchSubject
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| kind | ResearchSubjectKind | 1 |
+| basis | ResearchBasis | 1 |
+| supportIds | string | * |
+| readings | InformationResearchReading | * |
+| caption | string | ? |
+| labels | string | * |
+| contextSubjectIds | string | * |
+| table | InformationResearchTable | ? |
+| graph | InformationResearchGraph | ? |
+
+## InformationResearchReading
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| original | string | 1 |
+| normalized | string | ? |
+| uncertainty | string | ? |
+
+## InformationResearchSupport
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| subjectId | string | 1 |
+| materialId | string | 1 |
+| resourceId | string | 1 |
+| sourceObservation | ProposalReference | 1 |
+| page | int | 1 |
+| pageLabel | string | ? |
+| region | InformationResearchRegion | ? |
+| visualRefs | ProposalReference | * |
+| derivedRefs | ProposalReference | * |
+| contextRefs | ProposalReference | * |
+| preparedMaterialRef | ProposalReference | ? |
+| processingRunRef | ProposalReference | ? |
+
+## InformationResearchRegion
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| x | decimal | 1 |
+| y | decimal | 1 |
+| width | decimal | 1 |
+| height | decimal | 1 |
+| origin | string | 1 |
+| rotation | int | 1 |
+
+## InformationResearchTable
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| columns | InformationResearchTableColumn | * |
+| rows | InformationResearchTableRow | * |
+| cells | InformationResearchTableCell | * |
+
+## InformationResearchTableColumn
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+| unit | string | ? |
+
+## InformationResearchTableRow
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | ? |
+
+## InformationResearchTableCell
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| rowId | string | 1 |
+| columnId | string | 1 |
+| readings | InformationResearchReading | * |
+
+## InformationResearchGraph
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| labels | string | * |
+| axes | InformationResearchGraphAxis | * |
+| legend | string | * |
+| series | InformationResearchGraphSeries | * |
+| points | InformationResearchGraphPoint | * |
+
+## InformationResearchGraphAxis
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+| unit | string | ? |
+
+## InformationResearchGraphSeries
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| label | string | 1 |
+
+## InformationResearchGraphPoint
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| seriesId | string | 1 |
+| id | string | 1 |
+| coordinates | InformationResearchGraphCoordinate | * |
+
+## InformationResearchGraphCoordinate
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| axisId | string | 1 |
+| original | string | 1 |
+| normalized | string | ? |
+| uncertainty | string | ? |
 
 ## InformationContent
 
@@ -1286,6 +1618,24 @@ MaterialRegistrationResult
 |------|-------|-------|
 | prepared | 1 | Prepared |
 | unprepared | 2 | Unprepared |
+
+## ResearchSubjectKind
+
+| name | value | label |
+|---|---|---|
+| statement | 1 | Statement |
+| figure | 2 | Figure |
+| diagram | 3 | Diagram |
+| graph | 4 | Graph |
+| table | 5 | Table |
+
+## ResearchBasis
+
+| name | value | label |
+|---|---|---|
+| sourceStatement | 1 | Source statement |
+| authorInterpretation | 2 | Author interpretation |
+| generatedHypothesis | 3 | Generated hypothesis |
 
 ## CandidateDecisionKind
 

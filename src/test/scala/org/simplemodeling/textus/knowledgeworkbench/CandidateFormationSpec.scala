@@ -21,7 +21,8 @@ import org.scalatest.wordspec.AnyWordSpec
 /*
  * @since   Oct. 27, 2026
  *  version Oct. 28, 2026
- * @version Dec.  7, 2026
+ *  version Nov. 28, 2026
+ * @version Dec. 20, 2026
  */
 final class CandidateFormationSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   "Candidate formation and decisions" should {
@@ -218,6 +219,115 @@ final class CandidateFormationSpec extends AnyWordSpec with Matchers with GivenW
           _get(subsystem, cleared.candidate.id.print).target.get.structured shouldBe None
           conflicting shouldBe a[Consequence.Failure[?]]
           _get(subsystem, cleared.candidate.id.print).toRecord() shouldBe cleared.toRecord()
+        }
+      }
+
+      "invalidate approval for effective research dimensions and keep source readiness, revision and attribution guards" in {
+        Given("a native approved Candidate with explicitly reported preparation/run references and authored research")
+        _with_runtime { subsystem =>
+          val initial = _get(subsystem, _register(subsystem, "tkl-prepared.json").id.print)
+          val authored = StructuredCandidateTargetSpec.research()
+          val structure = authored.copy(research = authored.research.map(r => r.copy(supports = r.supports.map(_.copy(
+            preparedMaterialRef = initial.candidate.preparedMaterialRefs.headOption, processingRunRef = initial.candidate.sourceRunRef)))))
+          val evidence = StructuredCandidateTargetSpec.researchEvidence
+          val edited = _success(workbenchvalue.CandidateWorkResult.createC(_execute(subsystem, "editCandidateWork",
+            (_edit_properties(initial, initial.target.get.content.value, evidence) :+ ("structured" -> structure.toRecord()))*)))
+          val approved = _decide(subsystem, _decide(subsystem, edited, "review"), "approve")
+          val snapshot = EntityRevisionCarrier(approved.candidate, _success(EntityRevision.createC(approved.revision)))
+          val target = approved.target.get
+          val base = workbenchvalue.CandidateWorkEdit(approved.candidate.id, approved.revision, target.content,
+            target.context, target.evidenceRefs, target.groundingRefs, target.mappingRefs,
+            _success(datatype.CandidateDecisionReason.createC("Change authored research correspondence")), Some(structure), None)
+          val research = structure.research.get
+          val subject = research.subjects.head
+          val support = research.supports.head
+          val tableindex = research.subjects.indexWhere(_.table.nonEmpty)
+          val graphindex = research.subjects.indexWhere(_.graph.nonEmpty)
+          val table = research.subjects(tableindex)
+          val graph = research.subjects(graphindex)
+          val renamedsubject = research.copy(
+            subjects = research.subjects.map(s => s.copy(id = if (s.id == subject.id) "renamed-statement" else s.id,
+              contextSubjectIds = s.contextSubjectIds.map(id => if (id == subject.id) "renamed-statement" else id))),
+            supports = research.supports.map(s => s.copy(subjectId = if (s.subjectId == subject.id) "renamed-statement" else s.subjectId)))
+          val renamedsupport = research.copy(
+            subjects = research.subjects.updated(0, subject.copy(supportIds = Vector("renamed-support"))),
+            supports = research.supports.updated(0, support.copy(id = "renamed-support")))
+          val replacements = Vector(
+            renamedsubject, renamedsupport,
+            research.copy(subjects = research.subjects.reverse),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(basis = domain.ResearchBasis("authorInterpretation")))),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(kind = domain.ResearchSubjectKind("figure")))),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(readings = subject.readings.map(_.copy(original = "8650?"))))),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(readings = subject.readings.map(_.copy(normalized = None))))),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(readings = subject.readings.map(_.copy(uncertainty = Some("More uncertain")))))),
+            research.copy(subjects = research.subjects.updated(0, subject.copy(caption = Some("Changed caption"), labels = Vector("Changed label")))),
+            research.copy(subjects = research.subjects.map(_.copy(contextSubjectIds = Vector.empty))),
+            research.copy(supports = research.supports.updated(0, support.copy(page = support.page + 1))),
+            research.copy(supports = research.supports.updated(0, support.copy(pageLabel = None))),
+            research.copy(supports = research.supports.updated(0, support.copy(region = support.region.map(_.copy(x = BigDecimal("0.2")))))),
+            research.copy(supports = research.supports.updated(0, support.copy(region = support.region.map(_.copy(rotation = 180))))),
+            research.copy(supports = research.supports.map(_.copy(visualRefs = Vector.empty))),
+            research.copy(supports = research.supports.map(_.copy(derivedRefs = Vector.empty))),
+            research.copy(supports = research.supports.map(_.copy(contextRefs = Vector.empty))),
+            research.copy(supports = research.supports.map(_.copy(processingRunRef = None))),
+            research.copy(supports = research.supports.map(_.copy(processingRunRef = None, preparedMaterialRef = None))),
+            research.copy(subjects = research.subjects.updated(tableindex, table.copy(table = table.table.map(t => t.copy(rows = t.rows.reverse))))),
+            research.copy(subjects = research.subjects.updated(tableindex, table.copy(table = table.table.map(t => t.copy(columns = t.columns.reverse))))),
+            research.copy(subjects = research.subjects.updated(tableindex, table.copy(table = table.table.map(t => t.copy(cells = t.cells.reverse))))),
+            research.copy(subjects = research.subjects.updated(graphindex, graph.copy(graph = graph.graph.map(g => g.copy(axes = g.axes.reverse))))),
+            research.copy(subjects = research.subjects.updated(graphindex, graph.copy(graph = graph.graph.map(g => g.copy(legend = g.legend.reverse))))),
+            research.copy(subjects = research.subjects.updated(graphindex, graph.copy(graph = graph.graph.map(g => g.copy(series = g.series.reverse))))),
+            research.copy(subjects = research.subjects.updated(graphindex, graph.copy(graph = graph.graph.map(g => g.copy(points = g.points.reverse))))),
+            research.copy(subjects = research.subjects.updated(graphindex, graph.copy(graph = graph.graph.map(g =>
+              g.copy(points = g.points.updated(0, g.points.head.copy(coordinates = g.points.head.coordinates.updated(0,
+                g.points.head.coordinates.head.copy(uncertainty = Some("changed uncertainty")))))))))))
+          When("each independent research dimension changes through the common effect admission logic")
+          replacements.foreach { replacement =>
+            val changed = _success(CandidateFormation.edit(snapshot, base.copy(structured = Some(structure.copy(research = Some(replacement)))),
+              "research-editor", Instant.parse("2026-11-28T00:00:00Z"))).get
+            val result = CandidateFormation.result(EntityRevisionCarrier(changed, snapshot.revision))
+            Then("the effective target becomes Draft and retains exact previous decisions plus an attributed edit")
+            result.state shouldBe "Draft"
+            result.approvalValid shouldBe false
+            changed.decisions.init shouldBe approved.candidate.decisions
+            changed.decisions.last.actor shouldBe "research-editor"
+          }
+          When("the source observation changes together with its explicit retained evidence reference")
+          val alternate = evidence.head.copy(id = "observation:alternate-authored-414", snapshotRef = Some("snapshot:alternate-authored"))
+          val changedsource = structure.copy(
+            sources = structure.sources.map(_.copy(observation = Some(alternate.id))),
+            research = Some(research.copy(supports = research.supports.map(_.copy(sourceObservation = alternate)))))
+          val sourceedit = _success(CandidateFormation.edit(snapshot,
+            base.copy(evidenceRefs = evidence :+ alternate, structured = Some(changedsource)),
+            "research-editor", Instant.parse("2026-11-28T00:00:00Z"))).get
+          Then("the native target comparison includes the full source observation and supplied snapshot correspondence")
+          CandidateFormation.result(EntityRevisionCarrier(sourceedit, snapshot.revision)).approvalValid shouldBe false
+          sourceedit.decisions.last.target.structured shouldBe Some(changedsource)
+          When("positive one-based pages vary under a property and stale or unverified requests reach the native operations")
+          val property = Prop.forAll(Gen.chooseNum(2, 10000)) { page =>
+            val replacement = research.copy(supports = research.supports.updated(0, support.copy(page = page)))
+            CandidateFormation.edit(snapshot, base.copy(structured = Some(structure.copy(research = Some(replacement)))),
+              "research-editor", Instant.parse("2026-11-28T00:00:00Z")).toOption.flatten.exists { candidate =>
+              !CandidateFormation.result(EntityRevisionCarrier(candidate, snapshot.revision)).approvalValid
+            }
+          }
+          val checked = Test.check(Test.Parameters.default.withMinSuccessfulTests(100), property)
+          Then("every changed research page invalidates approval")
+          checked.passed shouldBe true
+          checked.succeeded should be >= 100
+          CandidateFormation.edit(snapshot, base.copy(expectedRevision = approved.revision - 1), "editor", Instant.now()).toOption shouldBe None
+          val unverified = evidence.map(_.copy(retrievalState = Some("unverified")))
+          val uncertainstructure = structure.copy(research = structure.research.map(r => r.copy(supports = r.supports.map(s => s.copy(
+            sourceObservation = s.sourceObservation.copy(retrievalState = Some("unverified")),
+            visualRefs = s.visualRefs.map(_.copy(retrievalState = Some("unverified"))),
+            derivedRefs = s.derivedRefs.map(_.copy(retrievalState = Some("unverified"))),
+            contextRefs = s.contextRefs.map(_.copy(retrievalState = Some("unverified"))))))))
+          val uncertain = _success(workbenchvalue.CandidateWorkResult.createC(_execute(subsystem, "editCandidateWork",
+            (_edit_properties(approved, target.content.value, unverified) :+ ("structured" -> uncertainstructure.toRecord()))*)))
+          uncertain.reviewEligible shouldBe false
+          _decision_call(subsystem, uncertain, "review") shouldBe a[Consequence.Failure[?]]
+          _decision_call(subsystem, uncertain, "approve") shouldBe a[Consequence.Failure[?]]
+          _get(subsystem, uncertain.candidate.id.print).toRecord() shouldBe uncertain.toRecord()
         }
       }
 

@@ -10,12 +10,32 @@ import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent
 
 /*
  * @since   Oct. 21, 2026
- * @version Nov. 8, 2026
+ * @version Nov. 27, 2026
  */
 private[knowledgeworkbench] final class MaterialWorkServiceFactory
     extends KnowledgeWorkbenchComponent.MaterialWorkServiceFactory {
   import KnowledgeWorkbenchComponent.MaterialWorkService.*
   import MaterialWorkServiceFactory.*
+
+  override def createExtractMaterialActionCall(
+    core: ActionCall.Core,
+    action: MaterialExtractionCommand
+  ): ExtractMaterialActionCall = MaterialExtractionWorkActions.extract(core, action)
+
+  override def createPrepareMaterialActionCall(
+    core: ActionCall.Core,
+    action: MaterialPreparationCommand
+  ): PrepareMaterialActionCall = MaterialResearchPreparationActions.prepare(core, action)
+
+  override def createGetMaterialPreparationActionCall(
+    core: ActionCall.Core,
+    action: MaterialPreparationQuery
+  ): GetMaterialPreparationActionCall = MaterialResearchPreparationActions.get(core, action)
+
+  override def createCompleteMaterialPreparationActionCall(
+    core: ActionCall.Core,
+    action: MaterialPreparationCompletionCommand
+  ): CompleteMaterialPreparationActionCall = MaterialResearchPreparationActions.complete(core, action)
 
   override def createCreateCandidateFromMaterialActionCall(
     core: ActionCall.Core,
@@ -67,6 +87,16 @@ private[knowledgeworkbench] object MaterialWorkServiceFactory {
   import KnowledgeWorkbenchComponent.MaterialWorkService.*
 
   def apply(): MaterialWorkServiceFactory = new MaterialWorkServiceFactory()
+
+  // Deliberately exposes no arbitrary component/service selector.
+  def dispatchPreparation(
+    core: ActionCall.Core,
+    operation: String,
+    properties: List[Property]
+  ): Consequence[OperationResponse] = operation match {
+    case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" => _dispatch(core, operation, properties)
+    case _ => Consequence.argumentInvalid("Unsupported Material preparation operation")
+  }
 
   private def _dispatch(
     core: ActionCall.Core,

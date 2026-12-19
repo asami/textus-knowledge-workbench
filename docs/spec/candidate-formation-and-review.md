@@ -96,3 +96,38 @@ it atomically marks native `materialEvidence.status=detached`. Restoring earlier
 references does not reattach. Unrelated edits preserve active ownership. Approval
 and EVERY-evidence-reference eligibility remain unchanged; source acquisition itself
 performs none of Review, Approve or Admission.
+
+
+## Research target comparison (HC3-02 / P3-04)
+
+The complete optional `structured.research` value is part of the existing
+`CandidateApprovalTarget.structured`. Exact typed equality includes ordered
+subject identities/kinds/bases, original and normalized readings and uncertainty,
+support identities, Material/resource/observation references, PDF page/label and
+region/orientation, visual/derived/context references, caption/labels/context
+subject linkage, PreparedMaterial/ProcessingRun correspondence and ordered
+table/graph structures. Any effective change follows the existing attributed
+Edit transition to Draft, preserving earlier Review/Approve as history. Changing
+an ID requires updating its support/context references in the same replacement;
+a dangling replacement fails rather than recording an edit. An exact no-op
+keeps revision and approval under the existing lifecycle. Omitted `structured`
+from an older scalar client preserves the complete research target;
+`clearStructured` retains the existing explicit-clear semantics.
+
+Registration and edit share structural and supplied-provenance validation.
+Stale revisions and denied callers still fail through the existing native
+Entity/effect boundary. A declared unverified, unavailable, expired or unknown
+evidence reference remains ineligible under EVERY-evidence-reference readiness;
+research registration grants no Review, Approve or Information admission.
+Expected revisions, source-managed evidence ownership/detachment and first
+proposal retention remain unchanged. Source-owner observation/authorization and
+actual preparation are not performed by this Candidate boundary.
+
+`CandidateFormationSpec` authors research-dimension invalidation and positive
+page properties using the installed ScalaCheck library and the ordinary native
+runtime fixture. `CandidateProposalSpec` authors exact typed persistent reopen,
+current-work resend and registration/edit rejection without writes.
+`StructuredCandidateTargetSpec` retains the prior Book/workbook codec and scalar
+absence checks alongside independent research subjects and synthetic ordered
+structures. These authored specifications require producer test execution and
+independent review before delivery acceptance can claim their success.
