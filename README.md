@@ -256,10 +256,10 @@ closure remain governed by the execution checklist. STEP-4's local binding is
 
 Phase 1.1 adds explicit `Candidate.admitCandidateWork` and
 `confirmCandidateAdmission`, using KnowledgeHub's public Information Operations.
-The current assembly selects `jp.go.nict.KnowledgeHub:0.1.0-SNAPSHOT`.
-Install the `nict-knowledge-hub` CAR through the normal component repository.
-For an existing deployment, retain the Hub application's datastore connection
-under `textus.component.jp.go.nict.knowledge-hub.datastores.application`.
+The Workbench assembly selects `org.simplemodeling.textus.KnowledgeHub:0.1.0-SNAPSHOT`.
+Install the `textus-knowledge-hub` CAR through the normal component repository
+and configure its application datastore under
+`textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application`.
 A reserved native Information identity is saved before submission;
 uncertain outcomes are resolved only by lookup of that identity, without resend.
 See the [Admission contract](docs/spec/candidate-information-admission.md) and

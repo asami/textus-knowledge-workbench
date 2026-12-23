@@ -4,6 +4,12 @@ Owner: TKW Phase 1.1. Public contract revision 1, 2026-10-28.
 
 ## Owning boundaries
 
+Textus provides the foundation for downstream NICT applications. Workbench's
+CAR and its child operations select the Textus KnowledgeHub component
+`org.simplemodeling.textus.KnowledgeHub`. For admission of targets that carry
+research provenance, the selected Textus CAR must support the optional
+`InformationStructuredTarget.research` field and preserve it on readback.
+
 KnowledgeHub's `Information.admitInformation` and `Information.getInformation`
 own canonical Information. Its immutable Information is distinct from the legacy
 KnowledgeItem evaluation model. Workbench owns Candidate eligibility and observed

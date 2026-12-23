@@ -23,7 +23,7 @@ import org.scalatest.wordspec.AnyWordSpec
  * @since   Oct. 14, 2026
  *  version Oct. 28, 2026
  *  version Nov. 28, 2026
- * @version Dec. 20, 2026
+ * @version Dec. 21, 2026
  */
 final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   private val _proposals = afterWord(
@@ -708,13 +708,13 @@ final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWh
       )
     ).toAbsolutePath.normalize()
     val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(
-      "  - namespace: jp.go.nict\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
+      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
     val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("org.simplemodeling.textus/knowledge-workbench/datastores/application.db")}
-  textus.component.jp.go.nict.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.jp.go.nict.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
+  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
+  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val instance = root.resolve("assembly-instance.yaml")
     Files.writeString(instance, isolated.replace(

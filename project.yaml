@@ -38,7 +38,7 @@ packaging:
         - namespace: org.simplemodeling.textus
           id: KnowledgeLake
           abiRange: "[0.1.0,0.2.0)"
-        - namespace: jp.go.nict
+        - namespace: org.simplemodeling.textus
           id: KnowledgeHub
           abiRange: "[0.1.0,0.2.0)"
     manifest_metadata:
