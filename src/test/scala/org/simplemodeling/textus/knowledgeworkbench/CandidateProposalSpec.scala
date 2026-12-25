@@ -701,20 +701,11 @@ final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWh
 
   private def _handle(root: Path): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
-    val lakerepository = Path.of(
-      sys.props.getOrElse(
-        "textus.test.knowledge-lake.repository",
-        repository.resolveSibling("textus-knowledge-lake").toString
-      )
-    ).toAbsolutePath.normalize()
-    val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
+    val authored = WorkbenchAssemblyFixture.withoutLake(repository)
     val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("org.simplemodeling.textus/knowledge-workbench/datastores/application.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val instance = root.resolve("assembly-instance.yaml")
     Files.writeString(instance, isolated.replace(
@@ -726,7 +717,6 @@ final class CandidateProposalSpec extends AnyWordSpec with Matchers with GivenWh
       args = Array(
         "--discover=classes",
         s"--component-dev-dir=$repository",
-        s"--component-dev-dir=$lakerepository",
         s"--textus.assembly.descriptor=$instance",
         s"--textus.local-data.root=$root",
         "command"

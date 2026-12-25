@@ -164,7 +164,7 @@ final class CandidateViewsSpec extends AnyWordSpec with Matchers with GivenWhenT
     "ordinary native HTTP transport" which {
       "create only explicit public Material work and preserve exact lookup and failure outcomes" in {
         Given("the native HTTP router and a controlled public logical Material producer")
-        val handle = _handle(_root(), controlledmaterial = true)
+        val handle = _handle(_root())
         try {
           val subsystem = handle.subsystem
           val producer = WorkbenchHttpFixture.installMaterial(subsystem)
@@ -277,7 +277,7 @@ final class CandidateViewsSpec extends AnyWordSpec with Matchers with GivenWhenT
       "owned Material creation browser workflow" in {
         Given("a loopback native persistent runtime and a controlled logical public Material producer")
         val root = _root()
-        val handle = _handle(root, controlledmaterial = true)
+        val handle = _handle(root)
         try {
           val subsystem = handle.subsystem
           val producer = WorkbenchHttpFixture.installMaterial(subsystem)
@@ -431,26 +431,18 @@ final class CandidateViewsSpec extends AnyWordSpec with Matchers with GivenWhenT
     try body(handle.subsystem) finally handle.close()
   }
 
-  private def _handle(root: Path, controlledmaterial: Boolean = false): CncfHandle = {
+  private def _handle(root: Path): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
-    val lake = Path.of(sys.props.getOrElse("textus.test.knowledge-lake.repository",
-      repository.resolveSibling("textus-knowledge-lake").toString)).toAbsolutePath.normalize()
-    val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
-    val selected = if (controlledmaterial) authored.replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.0-SNAPSHOT\n", "") else authored
-    val isolated = selected.replace("  textus.subsystem.user-mode: standalone\n",
+    val authored = WorkbenchAssemblyFixture.withoutLake(repository)
+    val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("workbench.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val instance = root.resolve("assembly-instance.yaml")
     Files.writeString(instance, isolated.replace("    fallbackPrivilege: disabled\n",
       "    fallbackPrivilege: disabled\n    localSubject:\n      id: workbench-assembly-spec-user\n"))
-    val discovery = Vector("--discover=classes", s"--component-dev-dir=$repository") ++
-      (if (controlledmaterial) Vector.empty else Vector(s"--component-dev-dir=$lake"))
+    val discovery = Vector("--discover=classes", s"--component-dev-dir=$repository")
     _success(CncfBootstrap.initialize(BootstrapConfig(cwd = root,
       args = (discovery ++ Vector(s"--textus.assembly.descriptor=$instance", s"--textus.local-data.root=$root", "command")).toArray,
       modeHint = Some(RunMode.Command))))

@@ -12,8 +12,7 @@ import org.simplemodeling.textus.knowledgeworkbench.{entity, value}
  * @version Oct. 28, 2026
  */
 private[knowledgeworkbench] object CandidateAdmission {
-  // KnowledgeHub contract revision 1; native identity generation remains CNCF-owned.
-  val informationCollection: EntityCollectionId = EntityCollectionId("major", "minor", "information")
+  val informationCollection: EntityCollectionId = entity.Information.collectionId
   def current(candidate: entity.InformationCandidate): Option[value.CandidateAdmissionRecord] =
     candidate.decisions.lastOption.filter(_.decision.value == "approve").flatMap { approval =>
       candidate.admissions.reverse.find(_.approval == approval)
@@ -69,9 +68,9 @@ private[knowledgeworkbench] object CandidateAdmission {
       expected <- Consequence(io.circe.parser.parse(expectedtext).fold(throw _, identity))
       actual <- Consequence(io.circe.parser.parse(receivedtext).fold(throw _, identity))
       revision <- actual.hcursor.get[Long]("revision").toOption.filter(_ > 0).map(Consequence.success).getOrElse(
-        Consequence.stateConflict("KnowledgeHub did not return a positive persisted Information revision"))
+        Consequence.stateConflict("Workbench Information has no positive persisted revision"))
       _ <- if (actual.hcursor.downField("information").focus.contains(expected)) Consequence.unit
-           else Consequence.stateConflict("KnowledgeHub Information differs from the reserved identity or exact approved Candidate trace")
+           else Consequence.stateConflict("Workbench Information differs from the reserved identity or exact approved Candidate trace")
     } yield observe(candidate, admission.copy(status = "Confirmed", informationRevision = Some(revision)))
 
   def observe(candidate: entity.InformationCandidate, admission: value.CandidateAdmissionRecord): entity.InformationCandidate =

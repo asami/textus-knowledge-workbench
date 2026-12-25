@@ -1,9 +1,12 @@
 package org.simplemodeling.textus.knowledgeworkbench
 
 import java.nio.file.{Files, Path}
+import org.goldenport.cncf.bootstrap.{BootstrapConfig, CncfBootstrap}
+import org.goldenport.cncf.cli.RunMode
 import org.goldenport.configuration.{Configuration, ConfigurationTrace, ConfigurationValue, ResolvedConfiguration}
 import org.goldenport.cncf.component.{ComponentCreate, ComponentId, ComponentOrigin}
 import org.goldenport.cncf.config.RuntimeConfig
+import org.goldenport.cncf.security.IngressSecurityResolver
 import org.goldenport.cncf.subsystem.{
   DefaultSubsystemFactory,
   GenericSubsystemAssemblyDescriptorSource,
@@ -16,6 +19,8 @@ import org.goldenport.cncf.subsystem.{
   SubsystemExecutionProfile
 }
 import org.goldenport.record.Record
+import org.goldenport.protocol.{Property, Request}
+import org.goldenport.protocol.operation.OperationResponse
 import org.scalatest.GivenWhenThen
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -109,9 +114,9 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
     "assembly startup" when {
       "given the complete authored assembly" should {
         "admit the canonical Workbench and its Candidate operations in fixed-user command mode" in {
-          Given("the authored Workbench, Lake and published Hub assembly with a test-owned local subject")
+          Given("the authored Workbench and published Lake assembly with a test-owned local subject")
           val descriptor = _instance_descriptor()
-          val configuration = _runtime_configuration()
+          val configuration = _runtime_configuration(_published_lake())
 
           When("the production GenericSubsystemFactory constructs the ordinary command subsystem")
           val subsystem = GenericSubsystemFactory.default(descriptor, Some("command"), configuration)
@@ -119,10 +124,10 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
             val component = subsystem.findComponent(KnowledgeWorkbenchComponent.componentId)
               .getOrElse(fail("the canonical Workbench component was not constructed"))
 
-            Then("the canonical Workbench exposes both Candidate operations, the canonical Lake and Hub are present, and the fixed-user execution profile is admitted")
+            Then("the canonical Workbench exposes both Candidate operations, the canonical Lake is present, and the fixed-user execution profile is admitted")
             component.componentId shouldBe KnowledgeWorkbenchComponent.componentId
             subsystem.findComponent(ComponentId("org.simplemodeling.textus.KnowledgeLake")).isDefined shouldBe true
-            subsystem.findComponent(ComponentId("org.simplemodeling.textus.KnowledgeHub")).isDefined shouldBe true
+            subsystem.findComponent(ComponentId("org.simplemodeling.textus.KnowledgeHub")) shouldBe None
             component.operationDefinitions.map(_.name) should contain allOf (
               "registerCandidate",
               "listCandidates"
@@ -134,11 +139,56 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
         }
       }
 
+      "given a catalog in the published Lake CAR" should {
+        "read logical Material metadata through Workbench and reject a foreign caller" in {
+          val material = "urn:workbench-test:material"
+          val owner = "workbench-material-owner"
+          val catalog = Record.data("schema" -> "textus.knowledge-lake.material-catalog/1", "materials" -> Vector(
+            Record.data("materialRef" -> material, "title" -> "Published Lake fixture", "authorizedSubjects" -> Vector(owner),
+              "resources" -> Vector(Record.data("resourceId" -> "original", "role" -> "original", "mediaType" -> "image/png",
+                "byteLength" -> 4, "storage" -> Record.data("provider" -> "google-drive", "connectionId" -> "fixture-drive",
+                  "resourceKey" -> "PrivateFile_1", "parentKey" -> "PrivateParent_1"))),
+              "provenance" -> Vector(Record.data("kind" -> "citation", "reference" -> "urn:workbench-test:source")))))
+          val repository = _repository_root
+          val root = Files.createTempDirectory(Files.createDirectories(repository.resolve("target/workbench-assembly-spec")), "catalog-")
+          val assembly = root.resolve("assembly.yaml")
+          val catalogYaml = io.circe.Json.fromString(catalog.toJsonString).noSpaces
+          val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml"))
+          Files.writeString(assembly, authored.replace("    version: 0.1.1\n",
+            s"    version: 0.1.1\n    config:\n      material.reference.catalog: $catalogYaml\n")
+            .replace("    fallbackPrivilege: disabled\n", "    fallbackPrivilege: disabled\n    localSubject:\n      id: workbench-catalog-fixture\n"))
+          val workbench = repository.resolve("target/textus-knowledge-workbench-0.1.0.car")
+          val handle = CncfBootstrap.initialize(BootstrapConfig(cwd = root, args = Array(
+            s"--component-file=$workbench", s"--component-file=${_published_lake()}",
+            s"--textus.assembly.descriptor=$assembly", s"--textus.local-data.root=$root", "command"),
+            modeHint = Some(RunMode.Command))).TAKE
+          try {
+            val subsystem = handle.subsystem
+            WorkbenchAssemblyFixture.installAuthentication(subsystem, Map("fixture-owner" -> owner, "fixture-other" -> "other-user"))
+            val component = subsystem.findComponent(KnowledgeWorkbenchComponent.componentId).get
+            val request = Request.of(component = KnowledgeWorkbenchComponent.name, service = "MaterialWork",
+              operation = "inspectMaterial", properties = List(Property("materialRef", material, None)))
+            def inspect(token: String) = IngressSecurityResolver.resolve(SubsystemExecutionProfile.Authenticated,
+              component.logic.executionContext(), Map("Authorization" -> ("Bearer " + token))).flatMap(context =>
+              subsystem.executeOperationResponseInContext(request, context.executionContext))
+
+            inspect("fixture-owner").TAKE match {
+              case OperationResponse.RecordResponse(record) =>
+                record.getString("materialRef") shouldBe Some(material)
+                record.getString("title") shouldBe Some("Published Lake fixture")
+                record.toJsonString should not include ("PrivateFile_1")
+              case other => fail(s"Expected logical Material metadata: $other")
+            }
+            inspect("fixture-other").isSuccess shouldBe false
+          } finally handle.close()
+        }
+      }
+
       "given the same assembly without its capability providers" should {
         "reject production admission with the required-capability diagnostic" in {
-          Given("the same authored Workbench, Lake and published Hub assembly with an explicitly empty native capability providers override")
+          Given("the same authored Workbench and published Lake assembly with an explicitly empty native capability providers override")
           val descriptor = _without_capability_providers(_instance_descriptor())
-          val configuration = _runtime_configuration()
+          val configuration = _runtime_configuration(_published_lake())
           var constructed: Option[Subsystem] = None
 
           try {
@@ -179,22 +229,19 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
       .getOrElse(fail("the provider-empty assembly override did not apply"))
   }
 
-  private def _runtime_configuration(): ResolvedConfiguration = {
+  private def _runtime_configuration(lake: Path): ResolvedConfiguration = {
     val root = Files.createTempDirectory(
       Files.createDirectories(_repository_root.resolve("target/workbench-assembly-spec")), "case-")
     val workbench = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
-    val hub = "textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application"
     ResolvedConfiguration(
       Configuration(Map(
         RuntimeConfig.repositoryDirKey -> ConfigurationValue.StringValue(
-          s"component-dev-dir:${_repository_root},component-dev-dir:${_lake_repository_root}"
+          s"component-dev-dir:${_repository_root}"
         ),
-        RuntimeConfig.componentFileKey -> ConfigurationValue.StringValue(_hub_car.toString),
+        RuntimeConfig.componentFileKey -> ConfigurationValue.StringValue(lake.toString),
         "textus.local-data.root" -> ConfigurationValue.StringValue(root.toString),
         s"$workbench.kind" -> ConfigurationValue.StringValue("sqlite"),
-        s"$workbench.path" -> ConfigurationValue.StringValue(root.resolve("workbench.db").toString),
-        s"$hub.kind" -> ConfigurationValue.StringValue("sqlite"),
-        s"$hub.path" -> ConfigurationValue.StringValue(root.resolve("hub.db").toString)
+        s"$workbench.path" -> ConfigurationValue.StringValue(root.resolve("workbench.db").toString)
       )),
       ConfigurationTrace.empty
     )
@@ -202,14 +249,6 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
 
   private def _repository_root: Path = Path.of(".").toAbsolutePath.normalize()
 
-  private def _hub_car: Path = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-    Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-      "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
-
-  private def _lake_repository_root: Path = Path.of(
-    sys.props.getOrElse(
-      "textus.test.knowledge-lake.repository",
-      _repository_root.resolveSibling("textus-knowledge-lake").toString
-    )
-  ).toAbsolutePath.normalize()
+  private def _published_lake(): Path =
+    WorkbenchAssemblyFixture.publishedLake.getOrElse(cancel("Set textus.test.knowledge-lake.car to the published 0.1.1 CAR"))
 }

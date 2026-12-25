@@ -66,6 +66,9 @@ abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkben
   protected final val shared_services =
     Vector(
       KnowledgeWorkbenchComponent.CandidateService,
+      KnowledgeWorkbenchComponent.KnowledgeService,
+      KnowledgeWorkbenchComponent.InformationService,
+      KnowledgeWorkbenchComponent.KnowledgeFormationService,
       KnowledgeWorkbenchComponent.SemanticWorkService,
       KnowledgeWorkbenchComponent.MaterialWorkService,
       KnowledgeWorkbenchComponent.AggregateService,
@@ -79,6 +82,9 @@ abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkben
   ): Component.Core =
     spec_create(name, componentId, shared_services)
 
+  override val Knowledge: KnowledgeWorkbenchComponent.KnowledgeServiceFactory = new DefaultKnowledgeServiceFactory
+  override val Information: KnowledgeWorkbenchComponent.InformationServiceFactory = new DefaultInformationServiceFactory
+  override val KnowledgeFormation: KnowledgeWorkbenchComponent.KnowledgeFormationServiceFactory = new KnowledgeFormationServiceFactory
   override val SemanticWork: KnowledgeWorkbenchComponent.SemanticWorkServiceFactory = new SemanticFormationWorkServiceFactory
 
   override val Candidate: KnowledgeWorkbenchComponent.CandidateServiceFactory = DefaultCandidateServiceFactory()
@@ -88,7 +94,7 @@ abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkben
   override val entity: KnowledgeWorkbenchComponent.EntityServiceFactory = DefaultEntityServiceFactory()
 }
 
-final class KnowledgeWorkbenchPrimaryComponent extends KnowledgeWorkbenchComponent with CandidateDisplayRuntime {
+final class KnowledgeWorkbenchPrimaryComponent extends KnowledgeWorkbenchComponent with CandidateDisplayRuntime with KnowledgeFormationRuntime {
   override def componentDescriptors: Vector[org.goldenport.cncf.component.ComponentDescriptor] =
     super.componentDescriptors.map { descriptor =>
       descriptor.copy(entityRuntimeDescriptors = descriptor.entityRuntimeDescriptors.map { declaration =>
@@ -97,6 +103,8 @@ final class KnowledgeWorkbenchPrimaryComponent extends KnowledgeWorkbenchCompone
           declaration.copy(
             revisionRepresentation = Some(org.goldenport.cncf.entity.EntityRevisionRepresentation.Detached),
             concurrencyPolicy = Some(org.goldenport.cncf.entity.EntityConcurrencyPolicy.Optimistic))
+        else if (declaration.collectionId == org.simplemodeling.textus.knowledgeworkbench.entity.Information.collectionId)
+          declaration.copy(revisionRepresentation = Some(org.goldenport.cncf.entity.EntityRevisionRepresentation.Detached))
         else declaration
       })
     }
@@ -251,6 +259,110 @@ object DefaultCandidateServiceFactory {
 
 final class DefaultEntityServiceFactory extends KnowledgeWorkbenchComponent.EntityServiceFactory {
   import KnowledgeWorkbenchComponent.EntityService.*
+
+  override def createCreateInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: CreateInformationCommand
+  ): CreateInformationActionCall = InformationAdmissionActions.rejectCreate(core, action)
+
+  override def createCreateInformationRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: CreateInformationRecordCommand
+  ): CreateInformationRecordActionCall = InformationAdmissionActions.rejectCreateRecord(core, action)
+
+  override def createSaveInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: SaveInformationCommand
+  ): SaveInformationActionCall = InformationAdmissionActions.rejectSave(core, action)
+
+  override def createSaveInformationRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: SaveInformationRecordCommand
+  ): SaveInformationRecordActionCall = InformationAdmissionActions.rejectSaveRecord(core, action)
+
+  override def createUpdateInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: UpdateInformationCommand
+  ): UpdateInformationActionCall = InformationAdmissionActions.rejectUpdate(core, action)
+
+  override def createUpdateInformationRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: UpdateInformationRecordCommand
+  ): UpdateInformationRecordActionCall = InformationAdmissionActions.rejectUpdateRecord(core, action)
+
+  override def createDeleteInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: DeleteInformationCommand
+  ): DeleteInformationActionCall = InformationAdmissionActions.rejectDelete(core, action)
+
+  override def createDeleteInformationHardActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: DeleteInformationHardCommand
+  ): DeleteInformationHardActionCall = InformationAdmissionActions.rejectDeleteHard(core, action)
+  override def createCreateKnowledgeItemActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: CreateKnowledgeItemCommand
+  ): CreateKnowledgeItemActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemCreate(core, action)
+    else super.createCreateKnowledgeItemActionCall(core, action)
+
+  override def createCreateKnowledgeItemRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: CreateKnowledgeItemRecordCommand
+  ): CreateKnowledgeItemRecordActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemCreateRecord(core, action)
+    else super.createCreateKnowledgeItemRecordActionCall(core, action)
+
+  override def createSaveKnowledgeItemActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: SaveKnowledgeItemCommand
+  ): SaveKnowledgeItemActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemSave(core, action)
+    else super.createSaveKnowledgeItemActionCall(core, action)
+
+  override def createSaveKnowledgeItemRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: SaveKnowledgeItemRecordCommand
+  ): SaveKnowledgeItemRecordActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemSaveRecord(core, action)
+    else super.createSaveKnowledgeItemRecordActionCall(core, action)
+
+  override def createUpdateKnowledgeItemActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: UpdateKnowledgeItemCommand
+  ): UpdateKnowledgeItemActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemUpdate(core, action)
+    else super.createUpdateKnowledgeItemActionCall(core, action)
+
+  override def createUpdateKnowledgeItemRecordActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: UpdateKnowledgeItemRecordCommand
+  ): UpdateKnowledgeItemRecordActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemUpdateRecord(core, action)
+    else super.createUpdateKnowledgeItemRecordActionCall(core, action)
+
+  override def createDeleteKnowledgeItemActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: DeleteKnowledgeItemCommand
+  ): DeleteKnowledgeItemActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemDelete(core, action)
+    else super.createDeleteKnowledgeItemActionCall(core, action)
+
+  override def createDeleteKnowledgeItemHardActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: DeleteKnowledgeItemHardCommand
+  ): DeleteKnowledgeItemHardActionCall =
+    if ((InformationAdmissionActions.targetsInformation(action.request) || KnowledgeFormation.targetsMaterialization(action.request)))
+      InformationAdmissionActions.rejectKnowledgeItemDeleteHard(core, action)
+    else super.createDeleteKnowledgeItemHardActionCall(core, action)
+
   override def createCreateSemanticFormationWorkActionCall(core: org.goldenport.cncf.action.ActionCall.Core, action: CreateSemanticFormationWorkCommand): CreateSemanticFormationWorkActionCall = SemanticFormationEntityGuard.createSemanticFormationWork(core, action)
   override def createCreateInformationCandidateActionCall(core: org.goldenport.cncf.action.ActionCall.Core, action: CreateInformationCandidateCommand): CreateInformationCandidateActionCall =
     { val owningcore = core; val owningaction = action
@@ -355,4 +467,98 @@ final class ViewServiceFactoryImpl extends KnowledgeWorkbenchComponent.ViewServi
 
 object ViewServiceFactoryImpl {
   def apply(): ViewServiceFactoryImpl = new ViewServiceFactoryImpl()
+}
+
+final class DefaultKnowledgeServiceFactory extends KnowledgeWorkbenchComponent.KnowledgeServiceFactory {
+  import KnowledgeWorkbenchComponent.KnowledgeService.*
+
+  override def createIngestKnowledgeActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: IngestKnowledge
+  ): IngestKnowledgeActionCall =
+    IngestCall(core, action)
+
+  override def createSearchKnowledgeActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: SearchKnowledge
+  ): SearchKnowledgeActionCall =
+    SearchCall(core, action)
+
+  override def createEvaluateKnowledgeActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: EvaluateKnowledge
+  ): EvaluateKnowledgeActionCall =
+    EvaluateCall(core, action)
+
+  private final case class IngestCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    override val action: IngestKnowledge
+  ) extends IngestKnowledgeActionCall {
+    protected def build_Program: ExecUowM[OperationResponse] = for {
+      draft <- exec_from(org.simplemodeling.textus.knowledgeworkbench.entity.create.KnowledgeItem.createC(action.record))
+      created <- entity_create(draft)
+      item <- entity_load[org.simplemodeling.textus.knowledgeworkbench.entity.KnowledgeItem](created.id)
+    } yield OperationResponse(value.IngestKnowledgeResult(item).toRecord())
+  }
+
+  private final case class SearchCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    override val action: SearchKnowledge
+  ) extends SearchKnowledgeActionCall {
+    protected def build_Program: ExecUowM[OperationResponse] = {
+      val input = action.record
+      val text = input.getString("query").filter(_.nonEmpty).map(term => Query.Or(Vector(
+        Query.Contains("title", term, caseInsensitive = true),
+        Query.Contains("content", term, caseInsensitive = true)
+      ))).getOrElse(Query.True)
+      val context = input.getString("context").map(Query.Eq("context", _)).getOrElse(Query.True)
+      val query = Query.plan(Record.empty, where = Query.And(Vector(text, context)),
+        offset = input.getInt("offset"), limit = input.getInt("limit"))
+      val rewritten = EntityQueryFieldResolver(core.component, "KnowledgeItem").rewrite(query)
+      entity_search[org.simplemodeling.textus.knowledgeworkbench.entity.KnowledgeItem](
+        org.simplemodeling.textus.knowledgeworkbench.entity.KnowledgeItem.collectionId, rewritten
+      ).map(result => OperationResponse(value.SearchKnowledgeResult(result.data).toRecord()))
+    }
+  }
+
+  private final case class EvaluateCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    override val action: EvaluateKnowledge
+  ) extends EvaluateKnowledgeActionCall {
+    protected def build_Program: ExecUowM[OperationResponse] = {
+      import org.simplemodeling.model.datatype.EntityId
+      import org.simplemodeling.textus.knowledgeworkbench.entity.KnowledgeItem
+      val input = action.record
+      // The shared contract accepts a supplied aggregate score. It does not prescribe a scoring formula.
+      val evaluation = Record.dataAuto(
+        "trust" -> input.getDouble("trust"),
+        "swfScore" -> input.getDouble("swfScore"),
+        "decisionState" -> input.getString("decision"),
+        "feedbackState" -> input.getString("feedback")
+      )
+      for {
+        id <- exec_from(EntityId.createC(input).flatMap { id =>
+          if (id.collection == KnowledgeItem.collectionId) Consequence.success(id)
+          else Consequence.argumentFieldInvalid("id", "native KnowledgeItem identity", id.print)
+        })
+        patch <- exec_from(org.simplemodeling.textus.knowledgeworkbench.entity.update.KnowledgeItem.createC(evaluation))
+        _ <- entity_update(id, patch)
+        item <- entity_load[KnowledgeItem](id)
+      } yield OperationResponse(value.EvaluateKnowledgeResult(item).toRecord())
+    }
+  }
+  }
+
+final class DefaultInformationServiceFactory extends KnowledgeWorkbenchComponent.InformationServiceFactory {
+  import KnowledgeWorkbenchComponent.InformationService.*
+
+  override def createAdmitInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: AdmitInformation
+  ): AdmitInformationActionCall = InformationAdmissionActions.admit(core, action)
+
+  override def createGetInformationActionCall(
+    core: org.goldenport.cncf.action.ActionCall.Core,
+    action: GetInformation
+  ): GetInformationActionCall = InformationAdmissionActions.get(core, action)
 }

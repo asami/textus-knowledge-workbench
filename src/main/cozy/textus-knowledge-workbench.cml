@@ -18,7 +18,7 @@ resend returns the current candidate without overwriting edits or original propo
 metadata. Uses a stable standalone identity and the CNCF native persistent datastore.
 Human formation and explicit review decisions retain the exact evidence target.
 Human-facing Workbench views expose available evidence and its limitations.
-KnowledgeHub Admission remains separate Phase 1.1 work.
+Workbench owns Information admission and its canonical trace.
 
 ### COMPONENTLET
 
@@ -203,7 +203,7 @@ Admit approved Information.
 
 ##### DESCRIPTION
 
-Submits the exact current human-approved target to KnowledgeHub once, after native persistence of its Information identity. Existing uncertain submissions require lookup, never automatic resend.
+Submits the exact current human-approved target in Workbench once, after native persistence of its Information identity. Existing uncertain submissions require lookup, never automatic resend.
 
 ##### TYPE
 
@@ -227,7 +227,7 @@ Confirm Information Admission.
 
 ##### DESCRIPTION
 
-Reads only the reserved Information identity from KnowledgeHub, compares the complete original approved target and trace, and retains a confirmed native outcome without resubmitting.
+Reads only the reserved Information identity from the Workbench store, compares the complete original approved target and trace, and retains a confirmed native outcome without resubmitting.
 
 ##### TYPE
 
@@ -1824,7 +1824,7 @@ allowedKinds = ["text"]
 
 ###### FIELD
 id = "admissions"
-label = "KnowledgeHub Information Admission and trace"
+label = "Information Admission and trace"
 role = "content"
 bindingId = "read.admissions"
 allowedKinds = ["text"]
@@ -2155,3 +2155,661 @@ Common semantic work with exact-target decisions and retained formation identiti
 | revision | long | 1 |
 | state | string | 1 |
 | approvalValid | boolean | 1 |
+
+# SERVICE
+
+## Knowledge
+
+### SUMMARY
+
+Knowledge item service.
+
+### DESCRIPTION
+
+Operations for ingesting, evaluating, and searching knowledge items.
+
+### OPERATION
+
+#### ingestKnowledge
+
+##### SUMMARY
+
+Ingest a knowledge item.
+
+##### DESCRIPTION
+
+Ingests authored or imported knowledge content as a knowledge item.
+
+##### TYPE
+
+COMMAND
+
+##### IMPLEMENTATION
+
+entity-create
+
+##### ENTITY
+
+KnowledgeItem
+
+##### INPUT
+
+###### TYPE
+
+IngestKnowledge
+
+##### OUTPUT
+
+###### TYPE
+
+IngestKnowledgeResult
+
+#### searchKnowledge
+
+##### SUMMARY
+
+Search knowledge items.
+
+##### DESCRIPTION
+
+Searches knowledge items by query text and contextual constraints.
+
+##### TYPE
+
+QUERY
+
+##### IMPLEMENTATION
+
+entity-search
+
+##### ENTITY
+
+KnowledgeItem
+
+##### INPUT
+
+###### TYPE
+
+SearchKnowledge
+
+##### OUTPUT
+
+###### TYPE
+
+SearchKnowledgeResult
+
+#### evaluateKnowledge
+
+##### SUMMARY
+
+Evaluate a knowledge item.
+
+##### DESCRIPTION
+
+Applies similarity, trust, context, capability, policy, decision, and feedback signals to an existing knowledge item.
+
+##### TYPE
+
+COMMAND
+
+##### IMPLEMENTATION
+
+entity-update
+
+##### ENTITY
+
+KnowledgeItem
+
+##### INPUT
+
+###### TYPE
+
+EvaluateKnowledge
+
+##### OUTPUT
+
+###### TYPE
+
+EvaluateKnowledgeResult
+
+# ENTITY
+
+## KnowledgeItem
+
+### SUMMARY
+
+Stored knowledge item.
+
+### DESCRIPTION
+
+knowledge item that keeps source content, context, RDF links, evaluation state, decision state, and feedback state.
+
+### Attribute
+
+| name       | type     | multiplicity |
+|------------+----------+--------------|
+| id         | entityid | 1            |
+| title      | string   | 1            |
+| content    | string   | 1            |
+| context    | string   | ?            |
+| source     | string   | ?            |
+| trust      | double   | ?            |
+| swfScore   | double   | ?            |
+| rdfLinks   | string   | ?            |
+| author     | string   | ?            |
+| evaluationState | string | ?          |
+| decisionState   | string | ?          |
+| feedbackState   | string | ?          |
+
+# COMMAND
+
+## IngestKnowledge
+
+### SUMMARY
+
+Knowledge ingestion command.
+
+### DESCRIPTION
+
+Command payload for creating a knowledge item from authored or imported content.
+
+### Attribute
+
+| name      | type   | multiplicity |
+|-----------+--------+--------------|
+| title     | string | 1            |
+| content   | string | 1            |
+| context   | string | ?            |
+| source    | string | ?            |
+| rdfLinks  | string | ?            |
+| author    | string | ?            |
+
+# QUERY
+
+## SearchKnowledge
+
+### SUMMARY
+
+Knowledge search query.
+
+### DESCRIPTION
+
+Query payload for retrieving knowledge items by text and optional context with paging controls.
+
+### Attribute
+
+| name    | type   | multiplicity |
+|---------+--------+--------------|
+| query   | string | ?            |
+| context | string | ?            |
+| offset  | int    | ?            |
+| limit   | int    | ?            |
+
+# COMMAND
+
+## EvaluateKnowledge
+
+### SUMMARY
+
+Knowledge evaluation command.
+
+### DESCRIPTION
+
+Command payload for updating evaluation, decision, and feedback signals on an existing knowledge item.
+
+### Attribute
+
+| name       | type     | multiplicity |
+|------------+----------+--------------|
+| id         | entityid | 1            |
+| similarity | double   | ?            |
+| trust      | double   | ?            |
+| context    | string   | ?            |
+| capability | double   | ?            |
+| policy     | string   | ?            |
+| swfScore   | double   | ?            |
+| decision   | string   | ?            |
+| feedback   | string   | ?            |
+
+# VALUE
+
+## IngestKnowledgeResult
+
+### SUMMARY
+
+Knowledge ingestion result.
+
+### DESCRIPTION
+
+Result for a knowledge item ingestion operation.
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| item | KnowledgeItem | 1 |
+
+## SearchKnowledgeResult
+
+### SUMMARY
+
+Knowledge search result.
+
+### DESCRIPTION
+
+Result for a knowledge item search operation.
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| items | KnowledgeItem | * |
+
+## EvaluateKnowledgeResult
+
+### SUMMARY
+
+Knowledge evaluation result.
+
+### DESCRIPTION
+
+Result for a knowledge item evaluation operation.
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| item | KnowledgeItem | 1 |
+
+# SERVICE
+
+## Information
+
+### SUMMARY
+
+Canonical Information Admission and confirmation.
+
+### DESCRIPTION
+
+Admits an exact approved Candidate target as canonical Information, separate from KnowledgeItem.
+
+### OPERATION
+
+#### admitInformation
+
+##### SUMMARY
+
+Admit an approved Information target.
+
+##### DESCRIPTION
+
+Strictly creates the reserved native Information identity with the exact approved target and Candidate trace. Never overwrites or automatically retries an uncertain write.
+
+##### TYPE
+
+COMMAND
+
+##### INPUT
+
+###### TYPE
+
+AdmitInformation
+
+##### OUTPUT
+
+###### TYPE
+
+InformationResult
+
+#### getInformation
+
+##### SUMMARY
+
+Confirm canonical Information by its reserved identity.
+
+##### DESCRIPTION
+
+Reads the actual persisted Information and native revision. Missing, denied and failed reads are structured failures, never invented Admission outcomes.
+
+##### TYPE
+
+QUERY
+
+##### INPUT
+
+###### TYPE
+
+GetInformation
+
+##### OUTPUT
+
+###### TYPE
+
+InformationResult
+
+# ENTITY
+
+## Information
+
+### SUMMARY
+
+Canonical admitted Information.
+
+### DESCRIPTION
+
+An immutable admitted Candidate target and its exact source/approval trace, with framework-managed detached revision. KnowledgeItem remains a separate evaluation-oriented entity.
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | entityid | 1 |
+| candidateId | entityid | 1 |
+| candidateRevision | long | 1 |
+| approval | InformationApproval | 1 |
+| target | InformationTarget | 1 |
+
+# VALUE
+
+## AdmitInformation
+
+- input-kind :: COMMAND
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | entityid | 1 |
+| candidateId | entityid | 1 |
+| candidateRevision | long | 1 |
+| approval | InformationApproval | 1 |
+| target | InformationTarget | 1 |
+
+## GetInformation
+
+- input-kind :: QUERY
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | entityid | 1 |
+
+## InformationResult
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| information | Information | 1 |
+| revision | long | 1 |
+
+## InformationApproval
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| actor | string | 1 |
+| occurredAt | string | 1 |
+| reason | string | 1 |
+
+## InformationTarget
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| content | string | 1 |
+| context | string | ? |
+| evidenceRefs | ProposalReference | * |
+| preparedMaterialRefs | ProposalReference | * |
+| sourceRunRef | ProposalReference | ? |
+| sourceContextRef | ProposalReference | ? |
+| groundingRefs | ProposalReference | * |
+| mappingRefs | ProposalReference | * |
+| structured | InformationStructuredTarget | ? |
+
+# SERVICE
+
+## KnowledgeFormation
+
+### SUMMARY
+
+Saved Information semantic formation.
+
+### OPERATION
+
+#### proposeSemantics
+
+##### SUMMARY
+
+proposeSemantics.
+
+##### TYPE
+
+QUERY
+
+##### INPUT
+
+###### TYPE
+
+SemanticSourceSelection
+
+##### OUTPUT
+
+###### TYPE
+
+SemanticProposal
+
+#### validateSemanticTarget
+
+##### SUMMARY
+
+validateSemanticTarget.
+
+##### TYPE
+
+QUERY
+
+##### INPUT
+
+###### TYPE
+
+ValidateSemanticTarget
+
+##### OUTPUT
+
+###### TYPE
+
+SemanticTarget
+
+#### formKnowledge
+
+##### SUMMARY
+
+formKnowledge.
+
+##### TYPE
+
+COMMAND
+
+##### INPUT
+
+###### TYPE
+
+FormKnowledge
+
+##### OUTPUT
+
+###### TYPE
+
+KnowledgeFormationResult
+
+#### getFormedKnowledge
+
+##### SUMMARY
+
+getFormedKnowledge.
+
+##### TYPE
+
+QUERY
+
+##### INPUT
+
+###### TYPE
+
+KnowledgeFormationSelection
+
+##### OUTPUT
+
+###### TYPE
+
+KnowledgeFormationResult
+
+#### findFormedKnowledge
+
+##### SUMMARY
+
+findFormedKnowledge.
+
+##### TYPE
+
+QUERY
+
+##### INPUT
+
+###### TYPE
+
+FindFormedKnowledge
+
+##### OUTPUT
+
+###### TYPE
+
+KnowledgeFormationTrace
+
+# VALUE
+
+## SemanticSourceSelection
+
+- input-kind :: QUERY
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| informationId | entityid | 1 |
+
+## FindFormedKnowledge
+
+- input-kind :: QUERY
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| informationId | entityid | 1 |
+
+## SemanticContext
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | string | 1 |
+| revision | string | 1 |
+| purpose | string | 1 |
+| provider | string | 1 |
+| concepts | string | * |
+| predicates | string | * |
+| limitation | string | 1 |
+
+## SemanticTarget
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| informationId | entityid | 1 |
+| informationRevision | long | 1 |
+| contextId | string | 1 |
+| contextRevision | string | 1 |
+| interpretation | string | 1 |
+| label | string | 1 |
+| bindings | SemanticBinding | * |
+| outcome | string | 1 |
+| rationale | string | 1 |
+| provider | string | 1 |
+
+## SemanticProposal
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| informationId | entityid | 1 |
+| informationRevision | long | 1 |
+| context | SemanticContext | 1 |
+| outcome | string | 1 |
+| alternatives | SemanticTarget | * |
+
+## ValidateSemanticTarget
+
+- input-kind :: QUERY
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| target | SemanticTarget | 1 |
+
+## FormKnowledge
+
+- input-kind :: COMMAND
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| workId | entityid | 1 |
+| expectedWorkRevision | long | 1 |
+
+## KnowledgeFormationSelection
+
+- input-kind :: QUERY
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | entityid | 1 |
+
+## KnowledgeFormationResult
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| id | entityid | 1 |
+| revision | long | 1 |
+| informationId | entityid | 1 |
+| informationRevision | long | 1 |
+| workId | entityid | 1 |
+| workRevision | long | 1 |
+| contextId | string | 1 |
+| contextRevision | string | 1 |
+| nodeIds | string | * |
+| decisionActor | string | 1 |
+| decisionAt | string | 1 |
+| decisionReason | string | 1 |
+
+## KnowledgeFormationTrace
+
+### Attribute
+
+| name | type | multiplicity |
+|---|---|---|
+| informationId | entityid | 1 |
+| results | KnowledgeFormationResult | * |

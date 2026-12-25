@@ -1,17 +1,14 @@
 package org.simplemodeling.textus.knowledgeworkbench.impl
 
 import cats.syntax.all.*
-import io.circe.Json
 import org.goldenport.Consequence
-import org.goldenport.cncf.action.{ActionCall, FunctionalActionCall}
+import org.goldenport.cncf.action.ActionCall
 import org.goldenport.cncf.directive.Query
 import org.goldenport.cncf.entity.runtime.EntityQueryFieldResolver
 import org.goldenport.cncf.security.SecuritySubject
 import org.goldenport.cncf.unitofwork.ExecUowM
-import org.goldenport.protocol.{Property, Request}
 import org.goldenport.protocol.operation.OperationResponse
 import org.goldenport.record.Record
-import org.goldenport.schema.XSemiStructuredData
 import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent, entity, value}
 import KnowledgeWorkbenchComponent.SemanticWorkService.*
 
@@ -40,14 +37,9 @@ object SemanticFormationWorkActions {
       snapshot <- matches.data.headOption match {
         case Some(existing) => entity_load_detached[entity.SemanticFormationWork](existing.id)
         case None => for {
-          proposed <- exec_from(semanticHub("proposeSemantics", Record.dataAuto("informationId" -> input.informationId.value)))
-          json <- exec_from(semanticJson(proposed))
-          revision <- exec_from(json.hcursor.get[Long]("informationRevision").toOption.filter(_ > 0)
-            .fold[Consequence[Long]](Consequence.stateConflict("Hub did not return saved Information revision"))(Consequence.success))
-          target <- exec_from(json.hcursor.get[Vector[Json]]("alternatives").toOption.flatMap(_.headOption) match {
-            case Some(selected) => XSemiStructuredData.fromJson(selected).flatMap(value.SemanticFormationTarget.createC).map(Some(_))
-            case None => Consequence.success(Option.empty[value.SemanticFormationTarget])
-          })
+          proposed <- proposeSemantics(input.informationId)
+          revision = proposed.informationRevision
+          target <- exec_from(proposed.alternatives.headOption.traverse(x => value.SemanticFormationTarget.createC(x.toRecord())))
           candidate <- exec_from(entity.create.SemanticFormationWork.createC(Record.dataAuto("informationId" -> input.informationId,
             "informationRevision" -> revision, "target" -> target.map(_.toRecord()), "decisions" -> Vector.empty[Record], "formations" -> Vector.empty[Record])))
           _ <- use_component_application_datastore()
@@ -75,9 +67,9 @@ object SemanticFormationWorkActions {
       snapshot <- entity_load_detached[entity.SemanticFormationWork](input.id)
       _ <- exec_from(SemanticFormationWork.revision(snapshot, input.expectedRevision))
       corrected = input.target.copy(provider = "manual-correction")
-      validated <- exec_from(semanticHub("validateSemanticTarget", Record.dataAuto("target" -> corrected.toRecord())))
-      target <- exec_from(value.SemanticFormationTarget.createC(validated))
-      changed <- exec_from(SemanticFormationWork.correct(snapshot, target, input.expectedRevision, input.reason, actor, current_instant))
+      target <- exec_from(value.SemanticTarget.createC(corrected.toRecord()))
+      _ <- validateSemanticTarget(target)
+      changed <- exec_from(SemanticFormationWork.correct(snapshot, corrected, input.expectedRevision, input.reason, actor, current_instant))
       _ <- use_component_application_datastore()
       saved <- if (changed == snapshot.entity) exec_pure(snapshot) else entity_update_detached(changed, snapshot.revision)
     } yield OperationResponse(SemanticFormationWork.result(saved).toRecord())
@@ -91,8 +83,9 @@ object SemanticFormationWorkActions {
       snapshot <- entity_load_detached[entity.SemanticFormationWork](input.id)
       changed <- exec_from(SemanticFormationWork.decide(snapshot, input, actor, current_instant))
       // Review/approval revalidates the actual current owning source and context.
-      _ <- exec_from(changed.target.fold[Consequence[Unit]](Consequence.unit)(target =>
-        semanticHub("validateSemanticTarget", Record.dataAuto("target" -> target.toRecord())).map(_ => ())))
+      _ <- changed.target.traverse_ { target =>
+        exec_from(value.SemanticTarget.createC(target.toRecord())).flatMap(validateSemanticTarget)
+      }
       _ <- use_component_application_datastore()
       saved <- entity_update_detached(changed, snapshot.revision)
     } yield OperationResponse(SemanticFormationWork.result(saved).toRecord())
@@ -108,8 +101,8 @@ object SemanticFormationWorkActions {
         entity_id(SemanticFormationWork.resultCollection, "knowledge-formation")))
       reserved <- entity_update_detached(changed, snapshot.revision)
       reservation = reserved.entity.formations.last
-      observed = semanticHub("formKnowledge", Record.dataAuto("workId" -> input.id.value, "expectedWorkRevision" -> reserved.revision.value))
-      confirmed = observed.flatMap(response => SemanticFormationWork.confirm(reserved.entity, reservation, response))
+      observed <- observeResult(materializeKnowledge(reserved))
+      confirmed = observed.flatMap(response => SemanticFormationWork.confirm(reserved.entity, reservation, response.toRecord()))
       retained = confirmed.toOption.getOrElse(SemanticFormationWork.observe(reserved.entity, reservation.copy(status = "Unconfirmed")))
       _ <- use_component_application_datastore()
       saved <- entity_update_detached(retained, reserved.revision)
@@ -126,30 +119,18 @@ object SemanticFormationWorkActions {
       _ <- exec_from(SemanticFormationWork.revision(snapshot, input.expectedRevision))
       reservation <- exec_from(snapshot.entity.formations.lastOption.fold[Consequence[value.SemanticFormationReservation]](
         Consequence.stateConflict("No retained Knowledge identity to confirm"))(Consequence.success))
-      received <- exec_from(semanticHub("getFormedKnowledge", Record.dataAuto("id" -> reservation.id.value)))
-      confirmed <- exec_from(SemanticFormationWork.confirm(snapshot.entity, reservation, received))
+      received <- readFormedKnowledge(reservation.id)
+      confirmed <- exec_from(SemanticFormationWork.confirm(snapshot.entity, reservation, received.toRecord()))
       _ <- use_component_application_datastore()
       saved <- if (confirmed == snapshot.entity) exec_pure(snapshot) else entity_update_detached(confirmed, snapshot.revision)
     } yield OperationResponse(SemanticFormationWork.result(saved).toRecord())
   }
 }
 
-private trait SemanticWorkCallSupport extends FunctionalActionCall {
+private trait SemanticWorkCallSupport extends KnowledgeFormationCallSupport {
   protected final def semanticActor(): Consequence[String] = {
     val subject = SecuritySubject.from(core.executionContext.security)
     if (subject.isAuthenticated) Consequence.success(subject.subjectId)
     else Consequence.securityAuthenticationRequired("Semantic work requires an authenticated caller")
   }
-  protected final def semanticHub(operation: String, record: Record): Consequence[Record] =
-    core.component.flatMap(_.subsystem) match {
-      case Some(subsystem) => subsystem.executeOperationResponseInChildContext(Request.of(
-        component = "org.simplemodeling.textus.KnowledgeHub", service = "KnowledgeFormation", operation = operation,
-        properties = record.asMap.toList.map { case (key, input) => Property(key, input, None) }), core.executionContext).flatMap {
-          case OperationResponse.RecordResponse(result) => Consequence.success(result)
-          case _ => Consequence.stateConflict("Hub did not return an owning semantic result")
-        }
-      case None => Consequence.serviceUnavailable("Hub owning subsystem is unavailable")
-    }
-  protected final def semanticJson(record: Record): Consequence[Json] = record.toJsonStringC.flatMap(text =>
-    io.circe.parser.parse(text).fold(_ => Consequence.stateConflict("Invalid Hub response"), Consequence.success))
 }

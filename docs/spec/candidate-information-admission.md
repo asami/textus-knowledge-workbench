@@ -4,21 +4,12 @@ Owner: TKW Phase 1.1. Public contract revision 1, 2026-10-28.
 
 ## Owning boundaries
 
-Textus provides the foundation for downstream NICT applications. Workbench's
-CAR and its child operations select the Textus KnowledgeHub component
-`org.simplemodeling.textus.KnowledgeHub`. For admission of targets that carry
-research provenance, the selected Textus CAR must support the optional
-`InformationStructuredTarget.research` field and preserve it on readback.
-
-KnowledgeHub's `Information.admitInformation` and `Information.getInformation`
-own canonical Information. Its immutable Information is distinct from the legacy
-KnowledgeItem evaluation model. Workbench owns Candidate eligibility and observed
-Admission history, never a canonical Information substitute. Both Phase 1 producer
-fixtures use this same route. The adapter exchanges the owning Operation's native
-Record contract. It does not depend on KnowledgeHub implementation classes or a
-second Maven publication. The integration fixture loads the actual published CAR
-with CNCF's normal component-file repository. No Drive access or provider/AI
-approval is involved.
+Workbench owns Candidate eligibility, Admission history and canonical Information.
+`Information.admitInformation` and `Information.getInformation` expose the immutable
+Information and its native revision. Both Candidate producer fixtures use the
+same typed operation implementation inside Workbench. Information remains a
+separate entity from the evaluation-oriented KnowledgeItem. The optional
+`InformationStructuredTarget.research` field is preserved on readback.
 
 ## Submission and confirmation
 
@@ -28,11 +19,11 @@ Candidate revision, an eligible exact current target and its latest explicit hum
 Approve decision. Native Entity conditional update first retains an Admission
 record with a framework-generated Information ID, approved Candidate revision,
 complete original approval, requester/time and `Requested` status. Only successful
-native persistence permits one child invocation of the Hub command. The original
+native persistence permits one invocation of the typed Information writer. The original
 approval actor/time/reason and exact target, including all optional provenance,
 are forwarded unchanged. Recording Admission does not redefine the approved target.
 
-Confirmed Admission requires the Hub's returned persisted Information, positive
+Confirmed Admission requires the Workbench's persisted Information, positive
 native revision and exact ID, Candidate ID/revision, approval and complete target
 correspondence. Only this observation permits `Confirmed` and `Admitted` display.
 An invocation failure retains `Unconfirmed` and returns its original structured
@@ -67,7 +58,7 @@ native authorization and expected-revision behavior remain unchanged.
 
 ## Acceptance
 
-- Both retained prepared/unprepared fixtures reach the real KnowledgeHub component.
+- Both retained prepared/unprepared fixtures reach the canonical Workbench Information store.
 - Admission preserves exact approved content/context and Evidence/available provenance.
 - Ineligible, stale, denied and changed targets cannot create canonical Information.
 - Reservation precedes the owning write; failures/reopen/confirmation retain its ID.
@@ -82,9 +73,7 @@ The Admission target carries the exact approved TKL-issued `material-resource`
 evidence references, their observed revisions, retrieval states and limitations.
 The existing `candidateId` and approved `candidateRevision` link it to native
 Candidate history. The additional Entity `materialEvidence` binding and ordered
-resource/reference application history stay in that native Candidate; Admission
-does not copy them into Hub and does not promise a self-contained Hub mapping.
-No Hub/admission schema change is required. P3-04 verifies the joint native/Hub
-trace. Source refresh invalidates approval and requires separate renewed Review
+resource/reference application history stay in that native Candidate. P3-04 verifies the
+trace across Candidate and Information. Source refresh invalidates approval and requires separate renewed Review
 and Approve before a changed target can be submitted. Existing uncertain outcome
 reconciliation and no-replay rules remain unchanged.

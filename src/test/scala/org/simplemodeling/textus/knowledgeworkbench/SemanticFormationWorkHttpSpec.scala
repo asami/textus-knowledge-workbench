@@ -9,7 +9,6 @@ import org.scalatest.wordspec.AnyWordSpec
 import org.simplemodeling.textus.knowledgeworkbench.{value as workbenchvalue}
 
 /*
- * Controlled matching Hub contract; actual composed producer acceptance is separate.
  * @since   Oct. 30, 2026
  * @version Oct. 30, 2026
  */
@@ -21,16 +20,16 @@ final class SemanticFormationWorkHttpSpec extends AnyWordSpec with Matchers with
 
   "Semantic work HTTP authority" should {
     "open, correct, review, approve, form and confirm through authenticated public operations" in {
-      Given("real PostgreSQL and a controlled Hub owning proposal/validation/formation contract")
+      Given("real PostgreSQL and the Workbench's Information and Knowledge stores")
       val session = new SemanticFormationWorkFixture.Session(_database, SemanticFormationWorkFixture.root())
       try {
-        val target = SemanticFormationWorkFixture.target()
-        val boundary = new SemanticFormationWorkFixture.PublicBoundary(session, target)
+        val boundary = new SemanticFormationWorkFixture.PublicBoundary(session)
+        val informationId = boundary.admitInformation()
         When("normal generated HTTP opens saved source work and saves a complete human correction")
-        val opened = _result(boundary, boundary.http("openSemanticWork", Record.data("informationId" -> target.informationId.value)))
+        val opened = _result(boundary, boundary.http("openSemanticWork", Record.data("informationId" -> informationId.value)))
         opened.work.formations shouldBe empty
         opened.work.decisions shouldBe empty
-        val correction = target.copy(label = "Explicit corrected title")
+        val correction = opened.work.target.get.copy(label = "Explicit corrected title")
         val corrected = _result(boundary, boundary.http("correctSemanticWork", Record.data("id" -> opened.work.id.value,
           "expectedRevision" -> opened.revision, "target" -> correction.toRecord(), "reason" -> "Controlled correction", "actor" -> "forged-actor")))
         val reviewed = _decide(boundary, corrected, "review")
@@ -45,7 +44,7 @@ final class SemanticFormationWorkHttpSpec extends AnyWordSpec with Matchers with
           scala.util.Try(java.time.Instant.parse(event.occurredAt)).isSuccess shouldBe true
           event.reason.trim should not be empty
         }
-        When("public formation reserves and invokes the owning Hub, followed by explicit public confirmation")
+        When("public formation writes canonical Knowledge, followed by explicit public confirmation")
         val formed = _result(boundary, boundary.http("formSemanticWork", Record.data("id" -> approved.work.id.value,
           "expectedRevision" -> approved.revision)))
         val confirmed = _result(boundary, boundary.http("confirmSemanticFormation", Record.data("id" -> formed.work.id.value,
@@ -58,9 +57,7 @@ final class SemanticFormationWorkHttpSpec extends AnyWordSpec with Matchers with
         formed.work.formations.last.resultRevision shouldBe Some(1L)
         confirmed.toRecord() shouldBe formed.toRecord()
         boundary.get(formed.work.id).toRecord() shouldBe formed.toRecord()
-        boundary.formationCalls shouldBe 1
-        boundary.resultReads shouldBe Vector(formed.work.formations.last.id.value)
-        boundary.ownerSubjects.toSet shouldBe Set("controlled-semantic-editor")
+        formed.work.formations.last.decision.actor shouldBe "controlled-semantic-editor"
       } finally session.close()
     }
 
@@ -68,9 +65,9 @@ final class SemanticFormationWorkHttpSpec extends AnyWordSpec with Matchers with
       Given("a public opened work with native owner rights and no fabricated seeded terminal state")
       val session = new SemanticFormationWorkFixture.Session(_database, SemanticFormationWorkFixture.root())
       try {
-        val target = SemanticFormationWorkFixture.target()
-        val boundary = new SemanticFormationWorkFixture.PublicBoundary(session, target)
-        val current = _result(boundary, boundary.http("openSemanticWork", Record.data("informationId" -> target.informationId.value)))
+        val boundary = new SemanticFormationWorkFixture.PublicBoundary(session)
+        val informationId = boundary.admitInformation()
+        val current = _result(boundary, boundary.http("openSemanticWork", Record.data("informationId" -> informationId.value)))
         val fields = Record.data("id" -> current.work.id.value, "expectedRevision" -> (current.revision + 1),
           "decision" -> "approve", "reason" -> "Stale request", "actor" -> "forged")
         When("a stale decision, unreviewed approval and premature formation use the normal generated route")
@@ -93,8 +90,6 @@ final class SemanticFormationWorkHttpSpec extends AnyWordSpec with Matchers with
           Consequence.securityPermissionDenied[Unit]("generic mutation denied"))
         Then("the exact source, target, history, native revision and absence of reservations are unchanged")
         boundary.get(current.work.id).toRecord() shouldBe current.toRecord()
-        boundary.formationCalls shouldBe 0
-        boundary.retainedResult shouldBe None
       } finally session.close()
     }
   }

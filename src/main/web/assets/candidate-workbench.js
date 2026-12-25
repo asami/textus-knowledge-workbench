@@ -428,7 +428,7 @@
       await mutate(operation("decide", "decideCandidateWork"), { id: selectedId, expectedRevision: revision,
         decision: byId("decision").value, reason }, "判断の保存が確認できました。"); });
   });
-  [["admit", "admitCandidateWork", "KnowledgeHubへの採用を確認しました。"],
+  [["admit", "admitCandidateWork", "Informationへの採用を確認しました。"],
     ["confirm-admission", "confirmCandidateAdmission", "保存済みInformationとの一致を確認しました。"]].forEach(([id, expected, success]) => {
     byId(id).addEventListener("click", () => {
       if (needsRead || !work || busy) return;

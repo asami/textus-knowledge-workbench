@@ -10,7 +10,7 @@ import org.simplemodeling.textus.knowledgeworkbench.{entity, value}
 
 /*
  * Workbench owns decisions; SemanticFormationTarget is a typed wire binding of
- * the Hub-owned semantic contract, never an alternative canonical Knowledge.
+ * the Workbench's canonical Knowledge formation.
  * @since   Oct. 30, 2026
  * @version Oct. 30, 2026
  */

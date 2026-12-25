@@ -1,14 +1,14 @@
 # Textus Knowledge Workbench user guide
 
 This guide runs starter and proposal Candidate operations for
-`org.simplemodeling.textus.KnowledgeWorkbench` version `0.1.0-SNAPSHOT`.
+`org.simplemodeling.textus.KnowledgeWorkbench` version `0.1.0`.
 The [reference manual](index.md) explains results, security and scope.
 
 ## Prepare the repository
 
 Use Java compatible with the Scala/SBT toolchain, SBT `1.9.7`, Cozy
-`0.3.3-SNAPSHOT` on `PATH`, sbt-cozy `0.1.18-SNAPSHOT`, CNCF
-`0.5.3-SNAPSHOT`, Scala `3.3.8` and ScalaTest `3.2.19`. The build resolves
+`0.3.6` on `PATH`, sbt-cozy `0.1.19`, CNCF
+`0.5.9`, Scala `3.3.8` and ScalaTest `3.2.19`. The build resolves
 through local Ivy, local Maven and SimpleModeling repositories. The sbt-cozy
 version may be overridden with `-Dsbt.cozy.version=...` or `SBT_COZY_VERSION`.
 
@@ -16,7 +16,7 @@ Run every command below from the repository root. The ordinary focused workflow
 is:
 
 ```sh
-sbt --batch clean cozyGenerate cozyPrepareRuntime 'testOnly org.simplemodeling.textus.knowledgeworkbench.CandidateProposalSpec org.simplemodeling.textus.knowledgeworkbench.ComponentFactorySpec' cozyBuildCAR
+sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-0.1.1.car --batch cozyBuildCar test
 ```
 
 For agent execution, the parent routes this invocation through
@@ -367,7 +367,7 @@ own migration decision. Full Phase validation and closure remain separate gates.
 After editing and explicitly reviewing/approving the current Candidate target,
 use `Candidate.admitCandidateWork` with its native `id` and observed
 `expectedRevision`. The Workbench retains the original approval and reserved
-Information identity before calling KnowledgeHub. The same route handles prepared
+Information identity before writing to the canonical Workbench store. The same route handles prepared
 TKL and unprepared Studio input; optional preparation/Run provenance is not added
 when absent. `Admitted` means the persisted owning Information and native revision
 were confirmed with exact original target and trace correspondence.
@@ -382,7 +382,7 @@ requires renewed human Review/Approve; historical confirmation grants no approva
 to changed content. The browser exposes separate Admission and outcome-check
 buttons through native Display business bindings and does not automatically resend.
 
-Owning contract: [Candidate Information Admission](../../../../docs/spec/candidate-information-admission.md).
+Owning contract: the repository specification `docs/spec/candidate-information-admission.md`.
 
 ## Create Candidate work from selected Material
 
@@ -512,9 +512,9 @@ refresh refuses detached work before source access. This contract provides no re
 On failed or uncertain acknowledgement, read the same known Candidate ID with
 getCandidateWork; do not automatically resubmit refresh. Unknown/unversioned producer
 evidence remains unverified and cannot pass Review/Approve. Provider storage mapping
-and credentials remain private. KnowledgeHub receives exact approved references plus
+and credentials remain private. Canonical Information retains exact approved references plus
 Candidate ID/revision; detailed per-resource correspondence stays in native Candidate
-history and is not copied into Hub. See the repository
+history. See the repository
 `docs/spec/material-evidence-review-v1.md` for the complete command and provenance
 contract. Native qualification/review and Phase3 browser/connected acceptance remain
 required; authored behavior is not an acceptance claim.
@@ -544,7 +544,7 @@ before discarding edits. Tokens are not saved with work or errors.
 
 ## Saved Information semantic formation
 
-The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. This source addition has not yet been qualified or locally released.
+The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
 
 ## Structured Candidate work
 

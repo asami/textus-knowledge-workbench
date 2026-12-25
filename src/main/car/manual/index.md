@@ -1,7 +1,7 @@
 # Textus Knowledge Workbench reference
 
 Component: `org.simplemodeling.textus.KnowledgeWorkbench`\
-Version: `0.1.0-SNAPSHOT`\
+Version: `0.1.0`\
 Scala package: `org.simplemodeling.textus.knowledgeworkbench`
 
 Textus Knowledge Workbench forms Information Candidates for human review and
@@ -342,7 +342,7 @@ workflow and reconciliation after a failed or unknown response.
 After editing and explicitly reviewing/approving the current Candidate target,
 use `Candidate.admitCandidateWork` with its native `id` and observed
 `expectedRevision`. The Workbench retains the original approval and reserved
-Information identity before calling KnowledgeHub. The same route handles prepared
+Information identity before writing to the canonical Workbench store. The same route handles prepared
 TKL and unprepared Studio input; optional preparation/Run provenance is not added
 when absent. `Admitted` means the persisted owning Information and native revision
 were confirmed with exact original target and trace correspondence.
@@ -357,7 +357,7 @@ requires renewed human Review/Approve; historical confirmation grants no approva
 to changed content. The browser exposes separate Admission and outcome-check
 buttons through native Display business bindings and does not automatically resend.
 
-Owning contract: [Candidate Information Admission](../../../../docs/spec/candidate-information-admission.md).
+Owning contract: the repository specification `docs/spec/candidate-information-admission.md`.
 
 ## Explicit Material evidence refresh
 
@@ -378,9 +378,9 @@ refresh refuses detached work before source access. This contract provides no re
 On failed or uncertain acknowledgement, read the same known Candidate ID with
 getCandidateWork; do not automatically resubmit refresh. Unknown/unversioned producer
 evidence remains unverified and cannot pass Review/Approve. Provider storage mapping
-and credentials remain private. KnowledgeHub receives exact approved references plus
+and credentials remain private. Canonical Information retains exact approved references plus
 Candidate ID/revision; detailed per-resource correspondence stays in native Candidate
-history and is not copied into Hub. See the repository
+history. See the repository
 `docs/spec/material-evidence-review-v1.md` for the complete command and provenance
 contract. Native qualification/review and Phase3 browser/connected acceptance remain
 required; authored behavior is not an acceptance claim.
@@ -400,7 +400,7 @@ debug diagnostics and credentials are not copied into the page.
 
 ## Saved Information semantic formation
 
-The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. This source addition has not yet been qualified or locally released.
+The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
 
 ## Structured Candidate target
 
@@ -414,6 +414,5 @@ adapter or profile versions. Material creation requires every structured source
 to identify the selected Material and one of its selected resources.
 
 Review and Approve apply to the entire target; changing structured data invalidates
-approval. Admission passes the approved target to KnowledgeHub and confirms its
-complete returned trace. An uncertain admission is reconciled by reading its
+approval. Admission persists the approved target in Workbench and confirms its complete trace. An uncertain admission is reconciled by reading its
 reserved Information identity, without replaying the write.

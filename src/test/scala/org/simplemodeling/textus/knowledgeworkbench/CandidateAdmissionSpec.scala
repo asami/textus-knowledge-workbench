@@ -22,24 +22,87 @@ import org.scalatest.wordspec.AnyWordSpec
  */
 final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   "Candidate Information Admission" should {
-    "retain a structured target through approval, actual Hub admission and native reopen" in {
+    "form and reopen Knowledge from the exact approved Information in the Workbench" in {
+      val root = _root()
+      val writer = _handle(root)
+      val formed = try {
+        val subsystem = writer.subsystem
+        val admitted = _admit(subsystem, _approve(subsystem, "tkl-prepared.json", "Reference ISBN 9780306406157"))
+        val information = admitted.candidate.admissions.last
+        val opened = _semantic(subsystem, "openSemanticWork", "informationId" -> information.informationId.print)
+        opened.work.informationRevision shouldBe information.informationRevision.get
+        opened.work.target.get.bindings.map(_.value) shouldBe Vector("9780306406157")
+        val approved = Vector("review", "approve").foldLeft(opened) { (current, decision) =>
+          _semantic(subsystem, "decideSemanticWork", "id" -> current.work.id.print,
+            "expectedRevision" -> current.revision, "decision" -> decision, "reason" -> "Review exact interpretation")
+        }
+        val saved = _semantic(subsystem, "formSemanticWork", "id" -> approved.work.id.print,
+          "expectedRevision" -> approved.revision)
+        saved.work.formations.map(_.status) shouldBe Vector("Confirmed")
+        saved.work.formations.last.decision.actor shouldBe "workbench-admission-spec-user"
+        saved
+      } finally writer.close()
+
+      val reader = _handle(root)
+      try {
+        val subsystem = reader.subsystem
+        val confirmed = _semantic(subsystem, "confirmSemanticFormation", "id" -> formed.work.id.print,
+          "expectedRevision" -> formed.revision)
+        confirmed.toRecord() shouldBe formed.toRecord()
+        val trace = _success(workbenchvalue.KnowledgeFormationTrace.createC(_record(_success(_service_call(
+          subsystem, "KnowledgeFormation", "findFormedKnowledge", "informationId" -> formed.work.informationId.print)))))
+        trace.results.map(_.id) shouldBe Vector(formed.work.formations.last.id)
+        _service_call(subsystem, "SemanticWork", "formSemanticWork", "id" -> confirmed.work.id.print,
+          "expectedRevision" -> confirmed.revision) shouldBe a[Consequence.Failure[?]]
+      } finally reader.close()
+    }
+
+    "ingest, search and evaluate an ordinary KnowledgeItem in native storage" in {
+      val root = _root()
+      val writer = _handle(root)
+      val id = try {
+        val subsystem = writer.subsystem
+        val ingested = _success(workbenchvalue.IngestKnowledgeResult.createC(_record(_success(_service_call(
+          subsystem, "Knowledge", "ingestKnowledge", "title" -> "地域資料", "content" -> "地域の歴史",
+          "context" -> "community:test", "source" -> "catalog:test")))))
+        val id = ingested.item.id.print
+        val evaluated = _success(workbenchvalue.EvaluateKnowledgeResult.createC(_record(_success(_service_call(
+          subsystem, "Knowledge", "evaluateKnowledge", "id" -> id, "trust" -> 0.75, "swfScore" -> 0.85,
+          "decision" -> "selected", "feedback" -> "verified")))))
+        evaluated.item.swfScore shouldBe Some(0.85)
+        evaluated.item.title shouldBe "地域資料"
+        id
+      } finally writer.close()
+
+      val reader = _handle(root)
+      try {
+        val result = _success(workbenchvalue.SearchKnowledgeResult.createC(_record(_success(_service_call(
+          reader.subsystem, "Knowledge", "searchKnowledge", "query" -> "歴史", "context" -> "community:test")))))
+        result.items.map(_.id.print) shouldBe Vector(id)
+        result.items.head.decisionState shouldBe Some("selected")
+        result.items.head.feedbackState shouldBe Some("verified")
+      } finally reader.close()
+    }
+
+    "retain structured research through approval, Workbench admission and native reopen" in {
       Given("an approved scalar Candidate and an exact structured replacement")
       val root = _root()
       val writer = _handle(root)
-      val structure = StructuredCandidateTargetSpec.sample(" exact source \n")
+      val structure = StructuredCandidateTargetSpec.research(" exact source \n")
+      val evidence = StructuredCandidateTargetSpec.researchEvidence
       val saved = try {
         val previous = _approve(writer.subsystem, "tkl-prepared.json")
         When("the human changes the structured target and reviews and approves it again")
         val edited = _work(_call(writer.subsystem, "editCandidateWork",
           "id" -> previous.candidate.id.print, "expectedRevision" -> previous.revision,
           "content" -> previous.target.get.content.value,
-          "evidenceRefs" -> previous.candidate.evidenceRefs.map(_.toRecord()),
+          "evidenceRefs" -> evidence.map(_.toRecord()),
           "groundingRefs" -> previous.candidate.groundingRefs.map(_.toRecord()),
           "mappingRefs" -> previous.candidate.mappingRefs.map(_.toRecord()),
           "reason" -> "Add structured target", "structured" -> structure.toRecord()))
         edited.approvalValid shouldBe false
         edited.target.get.structured shouldBe Some(structure)
-        val scalar = _edit(writer.subsystem, edited, "Scalar client changed content")
+        val scalar = _edit(writer.subsystem, edited, "Scalar client changed content", evidence)
         scalar.target.get.structured shouldBe Some(structure)
         val approved = Vector("review", "approve").foldLeft(scalar) { (current, decision) =>
           _work(_call(writer.subsystem, "decideCandidateWork", "id" -> current.candidate.id.print,
@@ -48,7 +111,7 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
         val admitted = _admit(writer.subsystem, approved)
         val admission = admitted.candidate.admissions.last
         val actual = _json(_information(writer.subsystem, admission.informationId.print))
-        Then("the qualified Hub retains the exact typed approved target and trace")
+        Then("the Workbench retains the exact typed approved target and trace")
         actual.hcursor.downField("information").focus shouldBe Some(_json(CandidateAdmission.request(approved.candidate.id, admission)))
         admission.approval.target.structured shouldBe Some(structure)
         _command(writer.subsystem, "admitCandidateWork", admitted) shouldBe a[Consequence.Failure[?]]
@@ -66,9 +129,9 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
     }
 
     "actual canonical Information and trace" which {
-      "admit both retained producer fixtures through the real Hub and restore confirmation after reopen" in {
+      "admit both retained producer fixtures through Workbench and restore confirmation after reopen" in {
         Vector("tkl-prepared.json", "editing-studio-unprepared.json").foreach { fixture =>
-          Given(s"a current eligible human-approved $fixture in the normal Workbench and KnowledgeHub assembly")
+          Given(s"a current eligible human-approved $fixture in the normal Workbench assembly")
           val root = _root()
           val writer = _handle(root)
           val before = try {
@@ -115,8 +178,8 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
     }
 
     "Material-bound approved evidence" which {
-      "retain updated managed correspondence natively while admitting the exact approved evidence to the actual Hub" in {
-        Given("a public Material-created Candidate and controlled TKL observations beside the actual KnowledgeHub CAR")
+      "retain updated managed correspondence natively while admitting the exact approved evidence to the Workbench" in {
+        Given("a public Material-created Candidate and controlled TKL observations beside the canonical Workbench Information store")
         val handle = _handle(_root())
         try {
           val producer = MaterialEvidenceWorkSpec.installProducer(handle.subsystem)
@@ -151,7 +214,7 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
           val admitted = _admit(handle.subsystem, approved)
           val saved = admitted.candidate.admissions.last
           val information = _json(_information(handle.subsystem, saved.informationId.print)).hcursor.downField("information")
-          Then("the Hub keeps exact source references and Candidate trace while resource correspondence stays in native Candidate history")
+          Then("Workbench keeps exact source references and Candidate trace while resource correspondence stays in native Candidate history")
           admitted.state shouldBe "Admitted"
           admitted.candidate.materialEvidence shouldBe approved.candidate.materialEvidence
           information.get[String]("candidateId").toOption shouldBe Some(created.id.print)
@@ -183,10 +246,10 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
         } finally handle.close()
       }
 
-      "persist the identity before a failed Hub invocation and confirm only the original owning write after reopen" in {
-        Given("an approved Candidate whose owning Hub route is temporarily absent")
+      "persist the identity before a failed Information write and confirm only the original owning write after reopen" in {
+        Given("an approved Candidate with a temporary failure inserting Information")
         val root = _root()
-        val writer = _handle(root, includehub = false)
+        val writer = _handle(root)
         val retained = try {
           val original = _approve(writer.subsystem, "editing-studio-unprepared.json")
           val structure = StructuredCandidateTargetSpec.sample("uncertain structured target")
@@ -200,7 +263,9 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
             _work(_call(writer.subsystem, "decideCandidateWork", "id" -> current.candidate.id.print,
               "expectedRevision" -> current.revision, "decision" -> decision, "reason" -> "Review structure"))
           }
-          When("the Admission invocation cannot reach the owning Operation")
+          _admit(writer.subsystem, _approve(writer.subsystem, "tkl-prepared.json"))
+          _information_write_guard(root, create = true)
+          When("the Information datastore rejects its write")
           _command(writer.subsystem, "admitCandidateWork", approved) shouldBe a[Consequence.Failure[?]]
           val pending = _get(writer.subsystem, approved.candidate.id.print)
           Then("native persistence retains one reserved ID and an unconfirmed result despite the failed command")
@@ -213,7 +278,8 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
           _get(writer.subsystem, pending.candidate.id.print).toRecord() shouldBe pending.toRecord()
           pending
         } finally writer.close()
-        When("the same persistence reopens with the actual Hub and its outcome is initially missing")
+        _information_write_guard(root, create = false)
+        When("the same persistence reopens with the Information store and its outcome is initially missing")
         val reader = _handle(root)
         try {
           val restored = _get(reader.subsystem, retained.candidate.id.print)
@@ -222,7 +288,7 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
           Given("the original reserved owning write commits, with no acknowledgement recorded by TKW")
           val admission = restored.candidate.admissions.last
           val input = CandidateAdmission.request(restored.candidate.id, admission)
-          _success(_hub(reader.subsystem, "admitInformation", input.asMap.toVector*))
+          _success(_information_operation(reader.subsystem, "admitInformation", input.asMap.toVector*))
           _get(reader.subsystem, restored.candidate.id.print).state shouldBe "AdmissionUnconfirmed"
           When("the Workbench explicitly looks up that same identity")
           val confirmed = _work(_command(reader.subsystem, "confirmCandidateAdmission", restored))
@@ -276,13 +342,19 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
       service = "Candidate", operation = operation,
       properties = properties.map((name, input) => Property(name, input, None)).toList))
 
-  private def _hub(subsystem: Subsystem, operation: String, properties: (String, Any)*): Consequence[OperationResponse] =
-    subsystem.executeOperationResponse(Request.of(component = "org.simplemodeling.textus.KnowledgeHub",
-      service = "Information", operation = operation,
+  private def _information_operation(subsystem: Subsystem, operation: String, properties: (String, Any)*): Consequence[OperationResponse] =
+    _service_call(subsystem, "Information", operation, properties*)
+
+  private def _service_call(subsystem: Subsystem, service: String, operation: String, properties: (String, Any)*): Consequence[OperationResponse] =
+    subsystem.executeOperationResponse(Request.of(component = "org.simplemodeling.textus.KnowledgeWorkbench",
+      service = service, operation = operation,
       properties = properties.map((name, input) => Property(name, input, None)).toList))
 
+  private def _semantic(subsystem: Subsystem, operation: String, properties: (String, Any)*): workbenchvalue.SemanticWorkResult =
+    _success(workbenchvalue.SemanticWorkResult.createC(_record(_success(_service_call(subsystem, "SemanticWork", operation, properties*)))))
+
   private def _information(subsystem: Subsystem, id: String): Record =
-    _record(_success(_hub(subsystem, "getInformation", "id" -> id)))
+    _record(_success(_information_operation(subsystem, "getInformation", "id" -> id)))
 
   private def _json(record: Record): io.circe.Json =
     io.circe.parser.parse(_success(record.toJsonStringC)).fold(throw _, identity)
@@ -296,26 +368,41 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
   private def _admit(subsystem: Subsystem, current: workbenchvalue.CandidateWorkResult): workbenchvalue.CandidateWorkResult =
     _work(_command(subsystem, "admitCandidateWork", current))
 
-  private def _edit(subsystem: Subsystem, current: workbenchvalue.CandidateWorkResult, content: String): workbenchvalue.CandidateWorkResult = {
+  private def _edit(
+    subsystem: Subsystem,
+    current: workbenchvalue.CandidateWorkResult,
+    content: String,
+    evidence: Vector[workbenchvalue.ProposalReference] = Vector(workbenchvalue.ProposalReference(
+      "evidence:reviewed", "evidence", Some("v1"), None, Some("available"), None, None))
+  ): workbenchvalue.CandidateWorkResult = {
     val properties = Vector("id" -> current.candidate.id.print,
       "expectedRevision" -> current.revision, "content" -> content,
-      "evidenceRefs" -> Vector(workbenchvalue.ProposalReference("evidence:reviewed", "evidence", Some("v1"),
-        None, Some("available"), None, None).toRecord()),
+      "evidenceRefs" -> evidence.map(_.toRecord()),
       "groundingRefs" -> current.candidate.groundingRefs.map(_.toRecord()),
       "mappingRefs" -> current.candidate.mappingRefs.map(_.toRecord()), "reason" -> "Human content correction") ++
       current.candidate.context.map(context => "context" -> context.value).toVector
     _work(_call(subsystem, "editCandidateWork", properties*))
   }
 
-  private def _approve(subsystem: Subsystem, fixture: String): workbenchvalue.CandidateWorkResult = {
+  private def _approve(subsystem: Subsystem, fixture: String, content: String = "Exact human approved content"): workbenchvalue.CandidateWorkResult = {
     val stream = getClass.getResourceAsStream(s"/proposals/$fixture")
     val json = try new String(stream.readAllBytes(), StandardCharsets.UTF_8) finally stream.close()
     val candidate = _success(workbenchvalue.RegisterProposalResult.createC(_record(_success(
       _call(subsystem, "registerProposal", "proposalJson" -> json))))).candidate
-    val ready = _edit(subsystem, _get(subsystem, candidate.id.print), "Exact human approved content")
+    val ready = _edit(subsystem, _get(subsystem, candidate.id.print), content)
     Vector("review", "approve").foldLeft(ready) { (current, decision) =>
       _work(_call(subsystem, "decideCandidateWork", "id" -> current.candidate.id.print,
         "expectedRevision" -> current.revision, "decision" -> decision, "reason" -> "Human reviewed target"))
+    }
+  }
+
+  private def _information_write_guard(root: Path, create: Boolean): Unit = {
+    val table = org.goldenport.cncf.datastore.DataStore.CollectionId.EntityStore(entity.Information.collectionId).collectionName
+    val sql = if (create)
+      s"""CREATE TRIGGER reject_information BEFORE INSERT ON "$table" BEGIN SELECT RAISE(ABORT, 'controlled Information write refusal'); END"""
+    else "DROP TRIGGER reject_information"
+    scala.util.Using.resource(java.sql.DriverManager.getConnection(s"jdbc:sqlite:${root.resolve("workbench.db")}")) { connection =>
+      scala.util.Using.resource(connection.createStatement())(_.execute(sql))
     }
   }
 
@@ -325,30 +412,19 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
     Files.createTempDirectory(parent, "case-")
   }
 
-  private def _handle(root: Path, includehub: Boolean = true): CncfHandle = {
+  private def _handle(root: Path): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
-    val lake = Path.of(sys.props.getOrElse("textus.test.knowledge-lake.repository",
-      repository.resolveSibling("textus-knowledge-lake").toString)).toAbsolutePath.normalize()
-    val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
-    val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml"))
-    val selected = if (includehub) authored else authored.replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n", "")
-    val isolated = selected.replace("  textus.subsystem.user-mode: standalone\n",
+    val authored = WorkbenchAssemblyFixture.withoutLake(repository)
+    val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("workbench.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val instance = root.resolve("assembly-instance.yaml")
     Files.writeString(instance, isolated.replace("    fallbackPrivilege: disabled\n",
       "    fallbackPrivilege: disabled\n    localSubject:\n      id: workbench-admission-spec-user\n"))
-    val dependencies = if (includehub) Vector(s"--component-file=$hubcar") else Vector.empty
     _success(CncfBootstrap.initialize(BootstrapConfig(cwd = root,
-      args = (Vector("--discover=classes", s"--component-dev-dir=$repository", s"--component-dev-dir=$lake") ++
-        dependencies ++ Vector(s"--textus.assembly.descriptor=$instance", s"--textus.local-data.root=$root", "command")).toArray,
+      args = (Vector("--discover=classes", s"--component-dev-dir=$repository") ++ Vector(s"--textus.assembly.descriptor=$instance", s"--textus.local-data.root=$root", "command")).toArray,
       modeHint = Some(RunMode.Command))))
   }
 }

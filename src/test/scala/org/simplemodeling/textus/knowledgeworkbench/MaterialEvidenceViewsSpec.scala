@@ -38,7 +38,7 @@ final class MaterialEvidenceViewsSpec extends AnyWordSpec with Matchers with Giv
 
   "Material evidence in the ordinary Workbench" should {
     "project exact correspondence and inert owning action availability without source acquisition" in {
-      Given("a native metadata-only Material Candidate beside the real Hub CAR")
+      Given("a native metadata-only Material Candidate beside Workbench CAR")
       _with_runtime { (subsystem, producer) =>
         val current = _create(subsystem, "view:initial")
         When("Detail and business metadata are read")
@@ -365,23 +365,17 @@ object MaterialEvidenceViewsSpec {
   }
   private def _handle(root: Path): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
-    val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
-    val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.0-SNAPSHOT\n", "")
+    val authored = WorkbenchAssemblyFixture.withoutLake(repository)
     val isolated = authored.replace("  textus.subsystem.user-mode: standalone\n",
       s"""  textus.subsystem.user-mode: standalone
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.kind: sqlite
   textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application.path: ${root.resolve("workbench.db")}
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.kind: sqlite
-  textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application.path: ${root.resolve("hub.db")}
 """)
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, isolated.replace("    fallbackPrivilege: disabled\n",
       s"    fallbackPrivilege: disabled\n    localSubject:\n      id: $caller\n"))
     CncfBootstrap.initialize(BootstrapConfig(cwd = root,
-      args = Array("--discover=classes", s"--component-dev-dir=$repository", s"--component-file=$hubcar",
+      args = Array("--discover=classes", s"--component-dev-dir=$repository",
         s"--textus.assembly.descriptor=$descriptor", s"--textus.local-data.root=$root", "command"), modeHint = Some(RunMode.Command))).TAKE
   }
 }

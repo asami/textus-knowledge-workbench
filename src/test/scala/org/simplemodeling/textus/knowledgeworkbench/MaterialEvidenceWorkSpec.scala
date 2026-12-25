@@ -562,11 +562,11 @@ object MaterialEvidenceWorkSpec {
     val descriptor = root.resolve("assembly.yaml")
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
     Files.writeString(descriptor, s"""subsystem: material-evidence-postgres-spec
-version: 0.1.0-SNAPSHOT
+version: 0.1.0
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.0-SNAPSHOT
+    version: 0.1.0
 subsystemCapabilities:
   providers:
     - name: workbench-runtime-facilities

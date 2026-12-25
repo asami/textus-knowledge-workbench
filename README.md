@@ -45,7 +45,7 @@ Textus Knowledge Workbench (TKW) forms Information Candidates for human review
 and approval. The current development foundation is a standard Cozy-generated
 CAR with canonical component identity `org.simplemodeling.textus.KnowledgeWorkbench`,
 Scala package `org.simplemodeling.textus.knowledgeworkbench`, and version
-`0.1.0-SNAPSHOT`.
+`0.1.0`.
 
 The CML `STYLE` declaration is the sole style authority and selects
 `full-fledged-with-standalone` without parameters or mode keys. In the selected
@@ -101,14 +101,14 @@ See the [proposal specification](docs/spec/candidate-proposals.md),
 and [architecture](docs/notes/architecture.md) for scope and acceptance boundaries.
 
 Prerequisites are Java compatible with the Scala/SBT toolchain, SBT `1.9.7`,
-Cozy `0.3.3-SNAPSHOT` on `PATH`, sbt-cozy `0.1.18-SNAPSHOT`, CNCF
-`0.5.6-SNAPSHOT`, Scala `3.3.8` and ScalaTest `3.2.19`. The build uses local
+Cozy `0.3.6` on `PATH`, sbt-cozy `0.1.19`, CNCF
+`0.5.9`, Scala `3.3.8` and ScalaTest `3.2.19`. The build uses local
 Ivy, local Maven and SimpleModeling repositories. Override the sbt-cozy version
 with `-Dsbt.cozy.version=...` or `SBT_COZY_VERSION` when required.
 
 The CNCF version is explicitly declared in `project.yaml` under
 `build.dependencies.compile`, currently as
-`org.goldenport::goldenport-cncf:0.5.6-SNAPSHOT`. This declaration is the sole
+`org.goldenport::goldenport-cncf:0.5.9`. This declaration is the sole
 version selection. Build settings reject a missing CNCF dependency, a blank
 version or multiple CNCF compile declarations as a configuration error before
 dependency resolution. `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT`,
@@ -117,16 +117,14 @@ dependency resolution. `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT`,
 The focused development workflow is:
 
 ```sh
-sbt --batch clean cozyGenerate cozyPrepareRuntime 'testOnly org.simplemodeling.textus.knowledgeworkbench.CandidateProposalSpec org.simplemodeling.textus.knowledgeworkbench.ComponentFactorySpec' cozyBuildCAR
+sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-0.1.1.car --batch cozyBuildCar test
 ```
 
-Ordinary `clean` refreshes source-bound public Scaladoc staging after handwritten
-Scala changes. Prepare runtime before the `component-dev-dir` assembly tests so
-a fresh checkout uses complete native `target/cncf.d` evidence without relying
-on previous generated outputs.
+Test compilation prepares the Workbench development runtime before assembly tests.
+The CAR property selects a downloaded KnowledgeLake release for the assembly checks.
 
 For agent execution, route this SBT invocation through `cncf_command_runner`
-and the machine's serial SBT wrapper. Generated sources are under
+and the registered SBT wrapper. Generated sources are under
 `target/scala-3.3.8/src_managed/main/scala`; edit the CML and handwritten
 factory/spec sources. Normal generation and CAR packaging project the CML style
 and canonical component identity into their generated descriptors and package
@@ -254,18 +252,17 @@ user guide for operation and failure reconciliation. Step acceptance and Phase
 closure remain governed by the execution checklist. STEP-4's local binding is
 `tkw-step4-acceptance-20261027-01@1`; the Phase closure is recorded in its plan/checklist.
 
-Phase 1.1 adds explicit `Candidate.admitCandidateWork` and
-`confirmCandidateAdmission`, using KnowledgeHub's public Information Operations.
-The Workbench assembly selects `org.simplemodeling.textus.KnowledgeHub:0.1.0-SNAPSHOT`.
-Install the `textus-knowledge-hub` CAR through the normal component repository
-and configure its application datastore under
-`textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application`.
+Workbench owns canonical Information admission and readback, semantic formation,
+and KnowledgeItem ingestion, search and evaluation. Its assembly uses the
+published `org.simplemodeling.textus.KnowledgeLake:0.1.1` CAR for Material access
+and requires CNCF 0.5.9. The Workbench application datastore holds canonical
+Information and formed Knowledge.
 A reserved native Information identity is saved before submission;
 uncertain outcomes are resolved only by lookup of that identity, without resend.
 See the [Admission contract](docs/spec/candidate-information-admission.md) and
-[user guide](src/main/car/manual/user-guide.md). Integration tests select the actual
-published CAR with JVM property `textus.test.knowledge-hub.car`; the default is its
-standard `~/.cncf/local/repository/car` coordinate. Native Session
+[user guide](src/main/car/manual/user-guide.md). Supply the published Lake CAR
+to the assembly tests via the JVM property `textus.test.knowledge-lake.car`.
+Native Session
 `dc5aec0f04843c377ad539f04783861f` completed Phase 1.1 at local release
 `43205e2db92a3fb70ea618971b5e7a6e2b82a856`; the
 [execution checklist](docs/phase/phase-1.1-checklist.md) retains its historical snapshot.

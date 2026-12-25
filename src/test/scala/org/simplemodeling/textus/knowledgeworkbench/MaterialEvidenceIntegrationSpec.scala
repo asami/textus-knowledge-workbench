@@ -38,8 +38,8 @@ final class MaterialEvidenceIntegrationSpec extends AnyWordSpec with Matchers wi
   import MaterialEvidenceIntegrationSpec.*
 
   "Versioned Material to confirmed Information" should {
-    "preserve a neutral consumer's exact approved evidence and joint native/Hub trace across PostgreSQL restart" in {
-      Given("an independent technical-observation consumer, controlled logical Material, PostgreSQL and the actual Hub CAR")
+    "preserve a neutral consumer's exact approved evidence and native Candidate and Information trace across PostgreSQL restart" in {
+      Given("an independent technical-observation consumer, controlled logical Material, PostgreSQL and the Workbench's canonical Information store")
       _with_database { (root, database) =>
         val token = java.util.UUID.randomUUID().toString
         val subject = "material-evidence-neutral-service"
@@ -145,19 +145,24 @@ final class MaterialEvidenceIntegrationSpec extends AnyWordSpec with Matchers wi
     }
 
     "reconcile the reserved canonical identity after an unconfirmed owning outcome without allocating or resending" in {
-      Given("versioned neutral work approved while its Hub route is unavailable")
+      Given("versioned neutral work approved before a controlled Information write failure")
       _with_database { (root, database) =>
         val token = java.util.UUID.randomUUID().toString
         val subject = "material-evidence-unconfirmed-service"
-        val writer = _handle(root, database, token, subject, includehub = false)
+        val writer = _handle(root, database, token, subject)
         val saved = try {
           val producer = WorkbenchHttpFixture.installMaterial(writer.subsystem)
           val consumer = new EvidenceConsumer(writer.subsystem, token)
           val bound = consumer.refresh(consumer.create("technical:uncertain-admission", WorkbenchHttpFixture.materialRef,
             Vector(WorkbenchHttpFixture.resourceId)))
           val approved = consumer.decide(consumer.decide(bound, "review"), "approve")
-          When("one Admission attempt cannot observe its owning result")
-          consumer.admitResult(approved) shouldBe a[Consequence.Failure[?]]
+          val warmup = consumer.refresh(consumer.create("technical:warmup-admission", WorkbenchHttpFixture.materialRef,
+            Vector(WorkbenchHttpFixture.resourceId)))
+          consumer.admit(consumer.decide(consumer.decide(warmup, "review"), "approve"))
+          When("the Information datastore refuses the canonical write")
+          _information_write_guard(database, install = true)
+          try consumer.admitResult(approved) shouldBe a[Consequence.Failure[?]]
+          finally _information_write_guard(database, install = false)
           val pending = consumer.work(approved.candidate.id.print)
           Then("the native reservation, exact approved source and one Information identity remain durable")
           pending.state shouldBe "AdmissionUnconfirmed"
@@ -165,7 +170,7 @@ final class MaterialEvidenceIntegrationSpec extends AnyWordSpec with Matchers wi
           pending.candidate.materialEvidence shouldBe approved.candidate.materialEvidence
           consumer.admitResult(pending) shouldBe a[Consequence.Failure[?]]
           consumer.work(pending.candidate.id.print).toRecord() shouldBe pending.toRecord()
-          producer.evidenceRequests shouldBe 1
+          producer.evidenceRequests shouldBe 2
           pending
         } finally writer.close()
         val reader = _handle(root, database, token, subject)
@@ -344,9 +349,9 @@ object MaterialEvidenceIntegrationSpec {
       _result(subsystem, Some(token), KnowledgeWorkbenchComponent.name, "Candidate", "confirmCandidateAdmission", _selection_fields(current)*)
     def confirm(current: WorkbenchValue.CandidateWorkResult): WorkbenchValue.CandidateWorkResult = _work(confirmResult(current))
     def information(id: String): Record =
-      _record(_result(subsystem, Some(token), "org.simplemodeling.textus.KnowledgeHub", "Information", "getInformation", "id" -> id).TAKE)
+      _record(_result(subsystem, Some(token), KnowledgeWorkbenchComponent.name, "Information", "getInformation", "id" -> id).TAKE)
     def completeOriginalOwningWrite(request: Record): Unit = {
-      _result(subsystem, Some(token), "org.simplemodeling.textus.KnowledgeHub", "Information", "admitInformation", request.asMap.toVector*).TAKE
+      _result(subsystem, Some(token), KnowledgeWorkbenchComponent.name, "Information", "admitInformation", request.asMap.toVector*).TAKE
       ()
     }
     def original(materialRef: String, resourceId: String): Array[Byte] = {
@@ -414,14 +419,18 @@ object MaterialEvidenceIntegrationSpec {
     }
   }
 
+  private def _information_write_guard(database: MaterialCandidateWorkSpec.LivePostgresql, install: Boolean): Unit = {
+    val table = org.goldenport.cncf.datastore.DataStore.CollectionId.EntityStore(entity.Information.collectionId).collectionName
+    val sql = if (install) s"""ALTER TABLE "$table" ADD CONSTRAINT reject_fixture_information CHECK (false) NOT VALID"""
+    else s"""ALTER TABLE "$table" DROP CONSTRAINT reject_fixture_information"""
+    Using.resource(java.sql.DriverManager.getConnection(database.getJdbcUrl, database.getUsername, database.getPassword)) { connection =>
+      Using.resource(connection.createStatement())(_.execute(sql))
+    }
+  }
+
   private def _handle(root: Path, database: MaterialCandidateWorkSpec.LivePostgresql, token: String,
-      subject: String, live: Option[(Json, Path)] = None, includehub: Boolean = true): CncfHandle = {
+      subject: String, live: Option[(Json, Path)] = None): CncfHandle = {
     val repository = Path.of(".").toAbsolutePath.normalize()
-    val lake = Path.of(sys.props.getOrElse("textus.test.knowledge-lake.repository",
-      repository.resolveSibling("textus-knowledge-lake").toString)).toAbsolutePath.normalize()
-    val hubcar = Path.of(sys.props.getOrElse("textus.test.knowledge-hub.car",
-      Path.of(System.getProperty("user.home"), ".cncf/local/repository/car/org/simplemodeling/textus/" +
-        "textus-knowledge-hub/0.1.0-SNAPSHOT/textus-knowledge-hub-0.1.0-SNAPSHOT.car").toString)).toAbsolutePath.normalize()
     if (live.nonEmpty) {
       val httpplan = Json.obj("schema" -> Json.fromString("cncf.runtime-http-execution.v1"),
         "baseUrl" -> Json.fromString("https://www.googleapis.com/"),
@@ -444,19 +453,17 @@ object MaterialEvidenceIntegrationSpec {
       val config = Vector("google-drive.service-account.configuration" -> connection.toUri.toString,
         "material.reference.mode" -> "packages", "material.reference.packages" -> packages.noSpaces)
         .map { case (key, input) => s"      $key: ${Json.fromString(input).noSpaces}\n" }.mkString
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.0-SNAPSHOT\n    config:\n" + config
+      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.1\n    config:\n" + config
     }.getOrElse("")
-    val hubcomponent = if (includehub) "  - namespace: org.simplemodeling.textus\n    id: KnowledgeHub\n    version: 0.1.0-SNAPSHOT\n" else ""
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
-    val hubprefix = "textus.component.org.simplemodeling.textus.knowledge-hub.datastores.application"
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, s"""subsystem: material-evidence-integration-spec
-version: 0.1.0-SNAPSHOT
+version: 0.1.0
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.0-SNAPSHOT
-${lakecomponent}${hubcomponent}subsystemCapabilities:
+    version: 0.1.0
+${lakecomponent}subsystemCapabilities:
   providers:
     - name: workbench-runtime-facilities
       component: org.simplemodeling.textus.KnowledgeWorkbench
@@ -472,9 +479,6 @@ config:
   $prefix.jdbc.user: ${database.getUsername}
   $prefix.jdbc.password: ${database.getPassword}
   $prefix.jdbc.driver: org.postgresql.Driver
-  $hubprefix.policy: local-default
-  $hubprefix.kind: sqlite
-  $hubprefix.path: ${root.resolve("hub.db")}
 security:
   authentication:
     convention: disabled
@@ -483,7 +487,8 @@ security:
       id: $subject
 """)
     val discovery = Vector("--discover=classes", s"--component-dev-dir=$repository") ++
-      live.toVector.map(_ => s"--component-dev-dir=$lake") ++ (if (includehub) Vector(s"--component-file=$hubcar") else Vector.empty)
+      live.toVector.map(_ => s"--component-file=${WorkbenchAssemblyFixture.publishedLake.getOrElse(
+        throw new IllegalArgumentException("textus.test.knowledge-lake.car is required for connected validation"))}")
     val handle = CncfBootstrap.initialize(BootstrapConfig(cwd = root,
       args = (discovery ++ Vector(s"--textus.assembly.descriptor=$descriptor", s"--textus.local-data.root=$root", "command")).toArray,
       modeHint = Some(RunMode.Command))).TAKE
@@ -507,6 +512,7 @@ security:
         security = Some(security.copy(authentication = Some(ingress.copy(convention = Some("enabled"), fallbackPrivilege = Some("disabled"),
           providers = ingress.providers :+ GenericSubsystemAuthenticationProviderBinding(
             name = authentication.providerName, component = authentication.name, enabled = Some(true))))))))
+      org.goldenport.cncf.testutil.RuntimeBindingAdmissionFixture.admit(subsystem)
       handle
     } catch {
       case error: Throwable => handle.close(); throw error

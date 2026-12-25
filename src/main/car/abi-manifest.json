@@ -3,7 +3,7 @@
   "component": {
     "namespace": "org.simplemodeling.textus",
     "id": "KnowledgeWorkbench",
-    "version": "0.1.0-SNAPSHOT"
+    "version": "0.1.0"
   },
   "abi": {
     "version": 1,
@@ -23,6 +23,15 @@
         },
         {
           "name": "SemanticWork"
+        },
+        {
+          "name": "Knowledge"
+        },
+        {
+          "name": "Information"
+        },
+        {
+          "name": "KnowledgeFormation"
         }
       ],
       "operations": [
@@ -221,6 +230,76 @@
           "kind": "COMMAND",
           "input": "MaterialExtractionCommand",
           "output": "RegisterProposalResult"
+        },
+        {
+          "service": "Knowledge",
+          "name": "ingestKnowledge",
+          "kind": "COMMAND",
+          "input": "IngestKnowledge",
+          "output": "IngestKnowledgeResult"
+        },
+        {
+          "service": "Knowledge",
+          "name": "searchKnowledge",
+          "kind": "QUERY",
+          "input": "SearchKnowledge",
+          "output": "SearchKnowledgeResult"
+        },
+        {
+          "service": "Knowledge",
+          "name": "evaluateKnowledge",
+          "kind": "COMMAND",
+          "input": "EvaluateKnowledge",
+          "output": "EvaluateKnowledgeResult"
+        },
+        {
+          "service": "Information",
+          "name": "admitInformation",
+          "kind": "COMMAND",
+          "input": "AdmitInformation",
+          "output": "InformationResult"
+        },
+        {
+          "service": "Information",
+          "name": "getInformation",
+          "kind": "QUERY",
+          "input": "GetInformation",
+          "output": "InformationResult"
+        },
+        {
+          "service": "KnowledgeFormation",
+          "name": "proposeSemantics",
+          "kind": "QUERY",
+          "input": "SemanticSourceSelection",
+          "output": "SemanticProposal"
+        },
+        {
+          "service": "KnowledgeFormation",
+          "name": "validateSemanticTarget",
+          "kind": "QUERY",
+          "input": "ValidateSemanticTarget",
+          "output": "SemanticTarget"
+        },
+        {
+          "service": "KnowledgeFormation",
+          "name": "formKnowledge",
+          "kind": "COMMAND",
+          "input": "FormKnowledge",
+          "output": "KnowledgeFormationResult"
+        },
+        {
+          "service": "KnowledgeFormation",
+          "name": "getFormedKnowledge",
+          "kind": "QUERY",
+          "input": "KnowledgeFormationSelection",
+          "output": "KnowledgeFormationResult"
+        },
+        {
+          "service": "KnowledgeFormation",
+          "name": "findFormedKnowledge",
+          "kind": "QUERY",
+          "input": "FindFormedKnowledge",
+          "output": "KnowledgeFormationTrace"
         }
       ],
       "types": [
@@ -2559,6 +2638,621 @@
             }
           ],
           "kind": "value"
+        },
+        {
+          "name": "IngestKnowledge",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "title",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "rdfLinks",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "author",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "SearchKnowledge",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "query",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "offset",
+              "type": "int",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "limit",
+              "type": "int",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "EvaluateKnowledge",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "similarity",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "trust",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "capability",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "policy",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "swfScore",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "decision",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "feedback",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "IngestKnowledgeResult",
+          "kind": "value",
+          "fields": [
+            {"name": "item", "type": "KnowledgeItem", "multiplicity": "1", "required": true}
+          ]
+        },
+        {
+          "name": "SearchKnowledgeResult",
+          "kind": "value",
+          "fields": [
+            {"name": "items", "type": "KnowledgeItem", "multiplicity": "*", "required": false}
+          ]
+        },
+        {
+          "name": "EvaluateKnowledgeResult",
+          "kind": "value",
+          "fields": [
+            {"name": "item", "type": "KnowledgeItem", "multiplicity": "1", "required": true}
+          ]
+        },
+        {
+          "name": "AdmitInformation",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "candidateId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "candidateRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "approval",
+              "type": "InformationApproval",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "target",
+              "type": "InformationTarget",
+              "multiplicity": "1",
+              "required": true
+            }
+          ],
+          "kind": "value"
+        },
+        {
+          "name": "GetInformation",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            }
+          ],
+          "kind": "value"
+        },
+        {
+          "name": "InformationResult",
+          "fields": [
+            {
+              "name": "information",
+              "type": "Information",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            }
+          ],
+          "kind": "value"
+        },
+        {
+          "name": "InformationApproval",
+          "fields": [
+            {
+              "name": "actor",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "occurredAt",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ],
+          "kind": "value"
+        },
+        {
+          "name": "InformationTarget",
+          "fields": [
+            {
+              "name": "content",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "evidenceRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "preparedMaterialRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "sourceRunRef",
+              "type": "ProposalReference",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "sourceContextRef",
+              "type": "ProposalReference",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "groundingRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "mappingRefs",
+              "type": "ProposalReference",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "structured",
+              "type": "InformationStructuredTarget",
+              "multiplicity": "?",
+              "required": false
+            }
+          ],
+          "kind": "value"
+        },
+        {
+          "name": "SemanticSourceSelection",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "FindFormedKnowledge",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "SemanticContext",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "purpose",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "provider",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "concepts",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "predicates",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "limitation",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "SemanticTarget",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "informationRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "contextId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "contextRevision",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "interpretation",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "bindings",
+              "type": "SemanticBinding",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "outcome",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "rationale",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "provider",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "SemanticProposal",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "informationRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "context",
+              "type": "SemanticContext",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "outcome",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "alternatives",
+              "type": "SemanticTarget",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "ValidateSemanticTarget",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "target",
+              "type": "SemanticTarget",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "FormKnowledge",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "workId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "expectedWorkRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeFormationSelection",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeFormationResult",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "informationRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "workId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "workRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "contextId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "contextRevision",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "nodeIds",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "decisionActor",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "decisionAt",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "decisionReason",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeFormationTrace",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "informationId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "results",
+              "type": "KnowledgeFormationResult",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
         }
       ],
       "entities": [
@@ -2727,6 +3421,118 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "KnowledgeItem",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "content",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "trust",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "swfScore",
+              "type": "double",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "rdfLinks",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "author",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "evaluationState",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "decisionState",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "feedbackState",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "Information",
+          "fields": [
+            {
+              "name": "id",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "candidateId",
+              "type": "entityid",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "candidateRevision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "approval",
+              "type": "InformationApproval",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "target",
+              "type": "InformationTarget",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
         }
       ]
     },
@@ -2734,12 +3540,7 @@
       {
         "namespace": "org.simplemodeling.textus",
         "id": "KnowledgeLake",
-        "abiRange": "[0.1.0,0.2.0)"
-      },
-      {
-        "namespace": "org.simplemodeling.textus",
-        "id": "KnowledgeHub",
-        "abiRange": "[0.1.0,0.2.0)"
+        "abiRange": "[0.1.1,0.2.0)"
       }
     ]
   }
