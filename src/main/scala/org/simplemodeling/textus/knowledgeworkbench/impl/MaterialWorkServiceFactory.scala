@@ -10,7 +10,7 @@ import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent
 
 /*
  * @since   Oct. 21, 2026
- * @version Nov. 27, 2026
+ * @version Dec. 26, 2026
  */
 private[knowledgeworkbench] final class MaterialWorkServiceFactory
     extends KnowledgeWorkbenchComponent.MaterialWorkServiceFactory {
@@ -37,6 +37,11 @@ private[knowledgeworkbench] final class MaterialWorkServiceFactory
     action: MaterialPreparationCompletionCommand
   ): CompleteMaterialPreparationActionCall = MaterialResearchPreparationActions.complete(core, action)
 
+  override def createRunMaterialPreparationActionCall(
+    core: ActionCall.Core,
+    action: MaterialPreparationRunCommand
+  ): RunMaterialPreparationActionCall = MaterialResearchPreparationActions.run(core, action)
+
   override def createCreateCandidateFromMaterialActionCall(
     core: ActionCall.Core,
     action: CreateCandidateFromMaterial
@@ -56,6 +61,11 @@ private[knowledgeworkbench] final class MaterialWorkServiceFactory
     core: ActionCall.Core,
     action: MaterialSelectionQuery
   ): InspectMaterialActionCall = InspectMaterialActionCallImpl(core, action)
+
+  override def createObserveMaterialActionCall(
+    core: ActionCall.Core,
+    action: MaterialObservationQuery
+  ): ObserveMaterialActionCall = ObserveMaterialActionCallImpl(core, action)
 
   override def createReadOriginalActionCall(
     core: ActionCall.Core,
@@ -94,9 +104,20 @@ private[knowledgeworkbench] object MaterialWorkServiceFactory {
     operation: String,
     properties: List[Property]
   ): Consequence[OperationResponse] = operation match {
-    case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" => _dispatch(core, operation, properties)
+    case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" | "runMaterialPreparation" =>
+      _dispatch(core, operation, properties)
     case _ => Consequence.argumentInvalid("Unsupported Material preparation operation")
   }
+
+  def observeMaterial(
+    core: ActionCall.Core,
+    materialRef: String,
+    resourceIds: Vector[String]
+  ): Consequence[OperationResponse] =
+    _dispatch(core, "getMaterial", List(
+      Property("materialRef", materialRef, None),
+      Property("evidenceResourceIds", resourceIds, None)
+    ))
 
   private def _dispatch(
     core: ActionCall.Core,
@@ -141,6 +162,16 @@ private[knowledgeworkbench] object MaterialWorkServiceFactory {
         response <- exec_from(_dispatch(core, "getMaterial", List(Property("materialRef", input.materialRef, None))))
       } yield response
     }
+  }
+
+  private final case class ObserveMaterialActionCallImpl(
+    core: ActionCall.Core,
+    override val action: MaterialObservationQuery
+  ) extends ObserveMaterialActionCall {
+    protected def build_Program: ExecUowM[OperationResponse] = for {
+      input <- exec_from(value.MaterialObservationQuery.createC(action.request.toRecord))
+      response <- exec_from(observeMaterial(core, input.materialRef, input.evidenceResourceIds.toVector))
+    } yield response
   }
 
   private final case class ReadOriginalActionCallImpl(

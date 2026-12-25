@@ -466,6 +466,60 @@ QueryAction
 
 MaterialMetadata
 
+#### observeMaterial
+
+##### TYPE
+
+QUERY
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### SUMMARY
+
+Resolve an opaque Material reference to authorized metadata.
+
+##### DESCRIPTION
+
+Forward the selected references to the public Lake Material/getMaterial operation under the original caller. Accept the TKL-issued Material reference unchanged, including an existing
+Knowledge Lake URN. Caller admission and Material read authorization precede
+resource access. Return logical resources and attributed provenance without
+exposing physical storage or connection details.
+Optional evidenceResourceIds explicitly requests resource-scoped source-version
+observations around complete original reads. Omission or an empty collection
+retains metadata-only behavior. IDs must be distinct, at most 128, and each
+nonempty and at most 256 characters without controls. Every original is resolved
+under the caller before reading any selected original. Known unchanged versions
+return available evidence; unknown versions remain unverified without revision.
+Changed originals fail without partial observations, fallback or business writes.
+An observation promises neither version-pinned access nor retention.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialObservationQuery
+
+######## EXTENDS
+
+QueryAction
+
+######## ATTRIBUTE
+
+| name                | type   | multiplicity |
+|---------------------|--------|--------------|
+| materialRef         | string | 1            |
+| evidenceResourceIds | string | *            |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialObservationResult
+
 #### readOriginal
 
 ##### TYPE
@@ -677,6 +731,49 @@ CommandAction
 | preparedMaterialId | string | 1 |
 | revision | long | 1 |
 | completion | json | 1 |
+
+##### OUTPUT
+
+###### TYPE
+
+MaterialPreparationResult
+
+#### runMaterialPreparation
+
+##### TYPE
+
+COMMAND
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### SUMMARY
+
+Run the retained pending preparation under the configured completion subject and ordinary native/source permissions.
+
+##### DESCRIPTION
+
+Invoke the retained pending preparation through the public KnowledgeLake Material operation with the same caller and revision. Lake owns processor authorization, source checks and execution.
+
+##### INPUT
+
+###### VALUE
+
+####### MaterialPreparationRunCommand
+
+######## EXTENDS
+
+CommandAction
+
+######## ATTRIBUTE
+
+| name | type | multiplicity |
+|------|------|--------------|
+| preparedMaterialId | string | 1 |
+| revision | long | 1 |
 
 ##### OUTPUT
 
@@ -1084,6 +1181,31 @@ MaterialRegistrationResult
 | title       | string             | 1            |
 | resources   | MaterialResource   | *            |
 | provenance  | MaterialProvenance | *            |
+
+## MaterialObservationResult
+
+### Attribute
+
+| name             | type                        | multiplicity |
+|------------------|-----------------------------|--------------|
+| materialRef      | string                      | 1            |
+| title            | string                      | 1            |
+| resources        | MaterialResource            | *            |
+| provenance       | MaterialProvenance          | *            |
+| observedEvidence | MaterialEvidenceObservation | *            |
+
+## MaterialEvidenceObservation
+
+### Attribute
+
+| name           | type   | multiplicity |
+|----------------|--------|--------------|
+| evidenceRef    | string | 1            |
+| materialRef    | string | 1            |
+| resourceId     | string | 1            |
+| revision       | string | ?            |
+| retrievalState | string | 1            |
+| limitation     | string | 1            |
 
 ## MaterialSummary
 
@@ -2813,3 +2935,131 @@ KnowledgeFormationTrace
 |---|---|---|
 | informationId | entityid | 1 |
 | results | KnowledgeFormationResult | * |
+
+# SERVICE
+
+## BokRetrieval
+
+### DESCRIPTION
+
+Delegates selected reference reads to the configured Bok component in the original caller context. Bok owns generation selection, result contents and errors. A missing Bok component yields an unavailable operation.
+
+### OPERATION
+
+#### explainTerm
+
+##### TYPE
+
+QUERY
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Read a selected term and its attribution.
+
+##### INPUT
+
+###### TYPE
+
+ExplainTermRequest
+
+##### OUTPUT
+
+###### TYPE
+
+ExplainTermResponse
+
+#### getKnowledgeMap
+
+##### TYPE
+
+QUERY
+
+##### ACCESS
+
+###### POLICY
+
+authenticated_only
+
+##### DESCRIPTION
+
+Read the bounded map of the selected BoK generation.
+
+##### INPUT
+
+###### TYPE
+
+GetKnowledgeMapRequest
+
+##### OUTPUT
+
+###### TYPE
+
+GetKnowledgeMapResponse
+
+# VALUE
+
+## ExplainTermRequest
+
+- input-kind :: QUERY
+
+### ATTRIBUTE
+
+| name | type | multiplicity |
+|------|------|--------------|
+| term | string | 1 |
+| profile | string | ? |
+| projectId | string | ? |
+| catalogId | string | ? |
+
+## ExplainTermResponse
+
+### ATTRIBUTE
+
+| name | type | multiplicity |
+|------|------|--------------|
+| status | string | 1 |
+| selection | json | 1 |
+| query | string | 1 |
+| result | json | ? |
+| warnings | json | * |
+
+## GetKnowledgeMapRequest
+
+- input-kind :: QUERY
+
+### ATTRIBUTE
+
+| name | type | multiplicity |
+|------|------|--------------|
+| datasetId | string | ? |
+| sourceId | string | ? |
+| category | string | ? |
+| termType | string | ? |
+| focus | string | ? |
+| nodeLimit | int | ? |
+| relationshipLimit | int | ? |
+| profile | string | ? |
+| projectId | string | ? |
+| catalogId | string | ? |
+
+## GetKnowledgeMapResponse
+
+### ATTRIBUTE
+
+| name | type | multiplicity |
+|------|------|--------------|
+| status | string | 1 |
+| selection | json | 1 |
+| sources | json | * |
+| nodes | json | * |
+| relationships | json | * |
+| nodeLimit | int | 1 |
+| relationshipLimit | int | 1 |
+| truncated | boolean | 1 |
+| warnings | json | * |

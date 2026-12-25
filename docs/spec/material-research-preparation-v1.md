@@ -131,3 +131,13 @@ Its tested-runtime vector is empty until the changed component is qualified;
 these declarations supply no test result. Workbench CAR activation against this artifact, changed producer source
 revision, independent review, accepted Workbench ABI and private publication
 receipts must still qualify downstream adoption.
+
+## Execute a retained preparation
+
+`MaterialWork.runMaterialPreparation` forwards the retained
+`preparedMaterialId` and observed `revision` once to
+`KnowledgeLake.Material.runMaterialPreparation` in the caller's CNCF
+child context. Lake alone checks processor authority, pending state,
+revision, source observations and processing claims. Its structured response
+or failure is returned unchanged. Workbench does not create another claim,
+choose another caller or retry a failed execution.

@@ -15,7 +15,7 @@ import org.goldenport.Consequence
 
 /*
  * @since   Oct.  3, 2026
- * @version Oct. 30, 2026
+ * @version Dec. 26, 2026
  */
 final class ComponentFactory extends Component.BundleFactory {
   def primaryFactory: Component.PrimaryComponentFactory =
@@ -71,6 +71,7 @@ abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkben
       KnowledgeWorkbenchComponent.KnowledgeFormationService,
       KnowledgeWorkbenchComponent.SemanticWorkService,
       KnowledgeWorkbenchComponent.MaterialWorkService,
+      KnowledgeWorkbenchComponent.BokRetrievalService,
       KnowledgeWorkbenchComponent.AggregateService,
       KnowledgeWorkbenchComponent.ViewService,
       KnowledgeWorkbenchComponent.EntityService
@@ -88,6 +89,7 @@ abstract class KnowledgeWorkbenchParticipantFactoryBase extends KnowledgeWorkben
   override val SemanticWork: KnowledgeWorkbenchComponent.SemanticWorkServiceFactory = new SemanticFormationWorkServiceFactory
 
   override val Candidate: KnowledgeWorkbenchComponent.CandidateServiceFactory = DefaultCandidateServiceFactory()
+  override val BokRetrieval: KnowledgeWorkbenchComponent.BokRetrievalServiceFactory = new BokRetrievalServiceFactory
   override val MaterialWork: KnowledgeWorkbenchComponent.MaterialWorkServiceFactory = MaterialWorkServiceFactory()
   override val aggregate: KnowledgeWorkbenchComponent.AggregateServiceFactory = AggregateServiceFactoryImpl()
   override val view: KnowledgeWorkbenchComponent.ViewServiceFactory = ViewServiceFactoryImpl()

@@ -254,3 +254,12 @@ Information admission is implied. Inspection, original read, imported analysis
 and workbook preview retain their existing meaning. CML and executable
 specifications are authored; native validation and CAR qualification remain
 pending.
+
+## Observe selected original resources
+
+`MaterialWork.observeMaterial` sends the opaque Material reference and the
+ordered resource IDs to Lake's `Material.getMaterial` observation input.
+The result includes the original logical metadata and any resource-scoped
+`observedEvidence` returned by Lake. Lake retains native authorization,
+source-change detection and failure semantics. The existing
+`inspectMaterial` operation retains metadata-only behavior.

@@ -28,7 +28,7 @@ import org.scalatest.wordspec.AnyWordSpec
 /*
  * @since   Oct.  3, 2026
  *  version Oct. 30, 2026
- * @version Dec. 21, 2026
+ * @version Dec. 26, 2026
  */
 final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhenThen {
   private val _foundation = afterWord(
@@ -154,10 +154,10 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
           val assembly = root.resolve("assembly.yaml")
           val catalogYaml = io.circe.Json.fromString(catalog.toJsonString).noSpaces
           val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml"))
-          Files.writeString(assembly, authored.replace("    version: 0.1.1\n",
-            s"    version: 0.1.1\n    config:\n      material.reference.catalog: $catalogYaml\n")
+          Files.writeString(assembly, authored.replace("    id: KnowledgeLake\n    version: 0.1.1\n",
+            s"    id: KnowledgeLake\n    version: 0.1.1\n    config:\n      material.reference.catalog: $catalogYaml\n")
             .replace("    fallbackPrivilege: disabled\n", "    fallbackPrivilege: disabled\n    localSubject:\n      id: workbench-catalog-fixture\n"))
-          val workbench = repository.resolve("target/textus-knowledge-workbench-0.1.0.car")
+          val workbench = repository.resolve("target/textus-knowledge-workbench-0.1.1.car")
           val handle = CncfBootstrap.initialize(BootstrapConfig(cwd = root, args = Array(
             s"--component-file=$workbench", s"--component-file=${_published_lake()}",
             s"--textus.assembly.descriptor=$assembly", s"--textus.local-data.root=$root", "command"),

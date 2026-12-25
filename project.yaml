@@ -9,7 +9,7 @@ project:
     name: "KnowledgeWorkbench"
     className: "KnowledgeWorkbenchComponent"
     displayName: "Textus Knowledge Workbench"
-    version: "0.1.0"
+    version: "0.1.1"
 
 build:
   scalaVersion: "3.3.8"

@@ -9,7 +9,7 @@ import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent
 
 /* Fixed public Lake calls; the native child context retains the actual caller.
  * @since   Nov. 27, 2026
- * @version Nov. 27, 2026
+ * @version Dec. 26, 2026
  */
 private[knowledgeworkbench] object MaterialResearchPreparationActions {
   import KnowledgeWorkbenchComponent.MaterialWorkService.*
@@ -22,6 +22,20 @@ private[knowledgeworkbench] object MaterialResearchPreparationActions {
 
   def complete(core: ActionCall.Core, action: MaterialPreparationCompletionCommand): CompleteMaterialPreparationActionCall =
     CompleteMaterialPreparationActionCallImpl(core, action)
+
+  def run(core: ActionCall.Core, action: MaterialPreparationRunCommand): RunMaterialPreparationActionCall =
+    RunMaterialPreparationActionCallImpl(core, action)
+
+  private final case class RunMaterialPreparationActionCallImpl(
+    core: ActionCall.Core,
+    override val action: MaterialPreparationRunCommand
+  ) extends RunMaterialPreparationActionCall {
+    protected def build_Program: ExecUowM[OperationResponse] = for {
+      input <- exec_from(value.MaterialPreparationRunCommand.createC(action.request.toRecord))
+      response <- exec_from(MaterialWorkServiceFactory.dispatchPreparation(core, "runMaterialPreparation", List(
+        Property("preparedMaterialId", input.preparedMaterialId, None), Property("revision", input.revision, None))))
+    } yield response
+  }
 
   private final case class PrepareMaterialActionCallImpl(
     core: ActionCall.Core,

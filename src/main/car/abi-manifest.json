@@ -3,7 +3,7 @@
   "component": {
     "namespace": "org.simplemodeling.textus",
     "id": "KnowledgeWorkbench",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "abi": {
     "version": 1,
@@ -32,6 +32,9 @@
         },
         {
           "name": "KnowledgeFormation"
+        },
+        {
+          "name": "BokRetrieval"
         }
       ],
       "operations": [
@@ -300,6 +303,34 @@
           "kind": "QUERY",
           "input": "FindFormedKnowledge",
           "output": "KnowledgeFormationTrace"
+        },
+        {
+          "service": "MaterialWork",
+          "name": "observeMaterial",
+          "kind": "QUERY",
+          "input": "MaterialObservationQuery",
+          "output": "MaterialObservationResult"
+        },
+        {
+          "service": "MaterialWork",
+          "name": "runMaterialPreparation",
+          "kind": "COMMAND",
+          "input": "MaterialPreparationRunCommand",
+          "output": "MaterialPreparationResult"
+        },
+        {
+          "service": "BokRetrieval",
+          "name": "explainTerm",
+          "kind": "QUERY",
+          "input": "ExplainTermRequest",
+          "output": "ExplainTermResponse"
+        },
+        {
+          "service": "BokRetrieval",
+          "name": "getKnowledgeMap",
+          "kind": "QUERY",
+          "input": "GetKnowledgeMapRequest",
+          "output": "GetKnowledgeMapResponse"
         }
       ],
       "types": [
@@ -2775,21 +2806,36 @@
           "name": "IngestKnowledgeResult",
           "kind": "value",
           "fields": [
-            {"name": "item", "type": "KnowledgeItem", "multiplicity": "1", "required": true}
+            {
+              "name": "item",
+              "type": "KnowledgeItem",
+              "multiplicity": "1",
+              "required": true
+            }
           ]
         },
         {
           "name": "SearchKnowledgeResult",
           "kind": "value",
           "fields": [
-            {"name": "items", "type": "KnowledgeItem", "multiplicity": "*", "required": false}
+            {
+              "name": "items",
+              "type": "KnowledgeItem",
+              "multiplicity": "*",
+              "required": false
+            }
           ]
         },
         {
           "name": "EvaluateKnowledgeResult",
           "kind": "value",
           "fields": [
-            {"name": "item", "type": "KnowledgeItem", "multiplicity": "1", "required": true}
+            {
+              "name": "item",
+              "type": "KnowledgeItem",
+              "multiplicity": "1",
+              "required": true
+            }
           ]
         },
         {
@@ -3249,6 +3295,312 @@
             {
               "name": "results",
               "type": "KnowledgeFormationResult",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "MaterialObservationQuery",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "materialRef",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "evidenceResourceIds",
+              "type": "string",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "MaterialObservationResult",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "materialRef",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "resources",
+              "type": "MaterialResource",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "provenance",
+              "type": "MaterialProvenance",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "observedEvidence",
+              "type": "MaterialEvidenceObservation",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "MaterialEvidenceObservation",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "evidenceRef",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "materialRef",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "resourceId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "retrievalState",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "limitation",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "MaterialPreparationRunCommand",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "preparedMaterialId",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "revision",
+              "type": "long",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "ExplainTermRequest",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "term",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "projectId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "ExplainTermResponse",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "status",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "selection",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "query",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "result",
+              "type": "json",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "warnings",
+              "type": "json",
+              "multiplicity": "*",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "GetKnowledgeMapRequest",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "datasetId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "sourceId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "termType",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "focus",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "nodeLimit",
+              "type": "int",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "relationshipLimit",
+              "type": "int",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "projectId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            },
+            {
+              "name": "catalogId",
+              "type": "string",
+              "multiplicity": "?",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "GetKnowledgeMapResponse",
+          "kind": "value",
+          "fields": [
+            {
+              "name": "status",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "selection",
+              "type": "json",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "sources",
+              "type": "json",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "nodes",
+              "type": "json",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "relationships",
+              "type": "json",
+              "multiplicity": "*",
+              "required": false
+            },
+            {
+              "name": "nodeLimit",
+              "type": "int",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "relationshipLimit",
+              "type": "int",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "truncated",
+              "type": "boolean",
+              "multiplicity": "1",
+              "required": true
+            },
+            {
+              "name": "warnings",
+              "type": "json",
               "multiplicity": "*",
               "required": false
             }

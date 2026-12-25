@@ -5,13 +5,12 @@ import org.goldenport.Consequence
 import org.goldenport.cncf.action.ActionCall
 import org.goldenport.cncf.security.SecuritySubject
 import org.goldenport.cncf.unitofwork.ExecUowM
-import org.goldenport.protocol.{Property, Request}
 import org.goldenport.protocol.operation.OperationResponse
 import org.simplemodeling.textus.knowledgeworkbench.{KnowledgeWorkbenchComponent, entity, value}
 
 /*
  * @since   Oct. 28, 2026
- * @version Oct. 28, 2026
+ * @version Dec. 26, 2026
  */
 private[knowledgeworkbench] object MaterialEvidenceWorkActions {
   import KnowledgeWorkbenchComponent.MaterialWorkService.*
@@ -25,16 +24,6 @@ private[knowledgeworkbench] object MaterialEvidenceWorkActions {
     else Consequence.securityAuthenticationRequired("Material evidence work requires an authenticated user")
   }
 
-  private def _acquire(core: ActionCall.Core, selection: MaterialEvidenceWork.Selection): Consequence[OperationResponse] = {
-    val request = Request.of(component = "org.simplemodeling.textus.KnowledgeLake", service = "Material",
-      operation = "getMaterial", properties = List(Property("materialRef", selection.materialRef, None),
-        Property("evidenceResourceIds", selection.resourceIds, None)))
-    core.component.flatMap(_.subsystem) match {
-      case Some(subsystem) => subsystem.executeOperationResponseInChildContext(request, core.executionContext)
-      case None => Consequence.serviceUnavailable("Material work owning subsystem is unavailable")
-    }
-  }
-
   private final case class RefreshAction(core: ActionCall.Core, override val action: RefreshCandidateMaterialEvidence)
       extends RefreshCandidateMaterialEvidenceActionCall {
     protected def build_Program: ExecUowM[OperationResponse] =
@@ -43,7 +32,7 @@ private[knowledgeworkbench] object MaterialEvidenceWorkActions {
         input <- exec_from(value.RefreshCandidateMaterialEvidence.createC(action.request.toRecord))
         snapshot <- entity_load_detached[entity.InformationCandidate](input.id)
         selection <- exec_from(MaterialEvidenceWork.prepare(snapshot, input))
-        response <- exec_from(_acquire(core, selection))
+        response <- exec_from(MaterialWorkServiceFactory.observeMaterial(core, selection.materialRef, selection.resourceIds))
         record <- exec_from(MaterialCandidateWork.record(response))
         resources <- exec_from(MaterialEvidenceWork.observe(selection, record))
         changed <- exec_from(MaterialEvidenceWork.applyEvidence(snapshot, input, selection, resources, actor, current_instant))

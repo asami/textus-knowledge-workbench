@@ -18,7 +18,7 @@ import org.testcontainers.utility.DockerImageName
 /*
  * Controlled semantic work seeds are executable fixture data, never human grants.
  * @since   Oct. 30, 2026
- * @version Dec. 21, 2026
+ * @version Dec. 26, 2026
  */
 object SemanticFormationWorkFixture {
   val instant: Instant = Instant.parse("2026-10-30T00:00:00Z")
@@ -41,11 +41,11 @@ object SemanticFormationWorkFixture {
   final class Session(database: Database, root: Path) extends AutoCloseable {
     private val _descriptor = root.resolve("assembly.yaml")
     Files.writeString(_descriptor, s"""subsystem: semantic-work-spec
-version: 0.1.0
+version: 0.1.1
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.0
+    version: 0.1.1
 subsystemCapabilities:
   providers:
     - name: fixture-runtime

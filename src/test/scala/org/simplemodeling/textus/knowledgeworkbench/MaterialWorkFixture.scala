@@ -30,10 +30,11 @@ import org.simplemodeling.textus.knowledgeworkbench.impl.KnowledgeWorkbenchParti
  *
  * @since   Oct. 21, 2026
  *  version Oct. 22, 2026
- * @version Nov. 29, 2026
+ * @version Dec. 26, 2026
  */
 private[knowledgeworkbench] object MaterialWorkFixture {
   val producerName = "org.simplemodeling.textus.KnowledgeLake"
+  val bokName = "org.simplemodeling.textus.Bok"
   val owner = "material-work-owner"
   val otherSubject = "material-work-other"
   val ownerSession = "material-work-owner-session"
@@ -95,7 +96,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
         case "createMaterialRegistration" => prepared
         case "getMaterialRegistration" => materializing
         case "materializeMaterial" => registered
-        case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" =>
+        case "prepareMaterial" | "getMaterialPreparation" | "completeMaterialPreparation" | "runMaterialPreparation" =>
           OperationResponse(Record.data("preparation" -> ResearchPreparation.unavailable))
       }))
     }
@@ -135,7 +136,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
     )
     override def createOperationRequest(req: Request): Consequence[OperationRequest] =
       Consequence.success(opname match {
-        case "createMaterialRegistration" | "materializeMaterial" | "prepareMaterial" | "completeMaterialPreparation" => ProducerCommand(req, producer)
+        case "createMaterialRegistration" | "materializeMaterial" | "prepareMaterial" | "completeMaterialPreparation" | "runMaterialPreparation" => ProducerCommand(req, producer)
         case _ => ProducerQuery(req, producer)
       })
   }
@@ -304,7 +305,7 @@ private[knowledgeworkbench] object MaterialWorkFixture {
   }
 
   // This fixture serializes its owned process-global bootstrap lifecycle.
-  def withSession[A](includeProducer: Boolean = true, extractionPolicy: Boolean = false, includeAi: Boolean = false, purposeModel: String = "authored-model", consumerScope: Boolean = false)(body: Session => A): A = synchronized {
+  def withSession[A](includeProducer: Boolean = true, extractionPolicy: Boolean = false, includeAi: Boolean = false, purposeModel: String = "authored-model", consumerScope: Boolean = false, includeBok: Boolean = false)(body: Session => A): A = synchronized {
     val previousruntime = GlobalRuntimeContext.current
     val previousglobal = Try(GlobalContext.globalContext).toOption
     val previouslog = LogBackendHolder.backend
@@ -358,23 +359,29 @@ private[knowledgeworkbench] object MaterialWorkFixture {
           Some(consumercomponent)
         } else None
         val producer = new Producer
-        if (includeProducer) {
-          val producerid = ComponentId(producerName)
-          val operations = Vector("searchMaterials", "getMaterial", "readOriginal",
-            "createMaterialRegistration", "getMaterialRegistration", "materializeMaterial",
-            "prepareMaterial", "getMaterialPreparation", "completeMaterialPreparation").map(ProducerOperation(_, producer))
+        def _register_peer_(name: String, service: String, operations: Vector[String]): Unit = {
+          val peerid = ComponentId(name)
           val protocol = Protocol(services = spec.ServiceDefinitionGroup(Vector(spec.ServiceDefinition(
-            name = "Material", operations = spec.OperationDefinitionGroup(NonEmptyVector.fromVectorUnsafe(operations))
+            name = service, operations = spec.OperationDefinitionGroup(NonEmptyVector.fromVectorUnsafe(
+              operations.map(ProducerOperation(_, producer))))
           ))))
-          val core = Component.Core.create(name = producerid.name, componentId = producerid,
-            instanceId = ComponentInstanceId.default(producerid), protocol = protocol)
+          val core = Component.Core.create(name = peerid.name, componentId = peerid,
+            instanceId = ComponentInstanceId.default(peerid), protocol = protocol)
           producer.initialize(ComponentInit(handle.subsystem, core, ComponentOrigin.Builtin))
           handle.subsystem.add(producer)
         }
+        require(!(includeProducer && includeBok))
+        if (includeProducer)
+          _register_peer_(producerName, "Material", Vector("searchMaterials", "getMaterial", "readOriginal",
+            "createMaterialRegistration", "getMaterialRegistration", "materializeMaterial",
+            "prepareMaterial", "getMaterialPreparation", "completeMaterialPreparation", "runMaterialPreparation"))
+        if (includeBok)
+          _register_peer_(bokName, "BokRetrieval", Vector("explainTerm", "getKnowledgeMap"))
         handle.subsystem.withDescriptor(GenericSubsystemDescriptor(
           path = root.resolve("subsystem.yaml"), subsystemName = handle.subsystem.name,
           componentBindings = Vector(GenericSubsystemComponentBinding(component.name)) ++
             (if (includeProducer) Vector(GenericSubsystemComponentBinding(producerName)) else Vector.empty) ++
+            (if (includeBok) Vector(GenericSubsystemComponentBinding(bokName)) else Vector.empty) ++
             consumer.toVector.map(comp => GenericSubsystemComponentBinding(comp.name)),
           security = Some(GenericSubsystemSecurityBinding(authentication = Some(GenericSubsystemAuthenticationBinding(
             convention = Some("enabled"), fallbackPrivilege = Some("disabled"), providers = Vector(

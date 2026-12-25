@@ -31,7 +31,7 @@ import scala.util.Using
  * Connected public-contract acceptance. Controlled facts and real read-only facts
  * are separate cases; neither test caller claims real end-user OAuth.
  * @since   Oct. 28, 2026
- * @version Dec. 21, 2026
+ * @version Dec. 26, 2026
  */
 @org.scalatest.tags.Slow
 final class MaterialEvidenceIntegrationSpec extends AnyWordSpec with Matchers with GivenWhenThen {
@@ -458,11 +458,11 @@ object MaterialEvidenceIntegrationSpec {
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, s"""subsystem: material-evidence-integration-spec
-version: 0.1.0
+version: 0.1.1
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.0
+    version: 0.1.1
 ${lakecomponent}subsystemCapabilities:
   providers:
     - name: workbench-runtime-facilities

@@ -12,7 +12,7 @@ import org.simplemodeling.textus.knowledgeworkbench.impl.MaterialResearchPrepara
 /* Generated Workbench operations against a controlled public Lake peer.
  * No live processor, report-414, CAR activation or Information evidence is claimed.
  * @since   Nov. 27, 2026
- * @version Nov. 27, 2026
+ * @version Dec. 26, 2026
  */
 final class MaterialResearchPreparationSpec extends AnyWordSpec with Matchers with GivenWhenThen {
   import MaterialWorkFixture.*
@@ -65,6 +65,40 @@ final class MaterialResearchPreparationSpec extends AnyWordSpec with Matchers wi
         }
       }
 
+      "run one retained preparation as the caller and preserve the Lake result" in {
+        Given("a controlled Lake completion for the exact retained preparation")
+        withSession() { session =>
+          val expected = Evidence.response(Evidence.ready)
+          session.producer.respondWith(Consequence.success(expected))
+          val fields = Vector("preparedMaterialId" -> Evidence.preparedMaterialId, "revision" -> 7L)
+          When("the caller requests execution of that revision")
+          val result = session.execute("runMaterialPreparation", fields)
+          Then("Lake receives precisely one command with the unchanged caller and revision")
+          result.TAKE should be theSameInstanceAs expected
+          session.producer.calls.map(_.request.operation) shouldBe Vector("runMaterialPreparation")
+          val captured = session.producer.calls.head
+          captured.request.properties.map(property => property.name -> property.value) shouldBe fields.toList
+          captured.subject.subjectId shouldBe owner
+          captured.context.security should be theSameInstanceAs session.contexts.last.security
+        }
+      }
+
+      "reject anonymous execution and retain the Lake failure for an authenticated caller" in {
+        Given("a controlled Lake denial for a caller lacking processor authority")
+        withSession() { session =>
+          val denied = Consequence.securityPermissionDenied[OperationResponse]("Controlled processor denial")
+          session.producer.respondWith(denied)
+          val fields = Vector("preparedMaterialId" -> Evidence.preparedMaterialId, "revision" -> 7L)
+          When("an anonymous request and the ordinary caller request execution")
+          val anonymous = session.execute("runMaterialPreparation", fields, sessionId = None)
+          val authenticated = session.execute("runMaterialPreparation", fields)
+          Then("only the authenticated request reaches Lake and the denial remains unchanged")
+          anonymous shouldBe a[Consequence.Failure[?]]
+          authenticated shouldBe denied
+          session.producer.calls.map(_.request.operation) shouldBe Vector("runMaterialPreparation")
+        }
+      }
+
       "reject anonymous preparation before dispatching any owner operation" in {
         Given("a generated public request without an authenticated caller")
         withSession() { session =>
@@ -74,6 +108,25 @@ final class MaterialResearchPreparationSpec extends AnyWordSpec with Matchers wi
           result shouldBe a[Consequence.Failure[?]]
           session.producer.calls shouldBe empty
         }
+      }
+    }
+
+    "observe selected material resources without altering their order" in {
+      Given("a controlled Lake response and two requested original resource IDs")
+      withSession() { session =>
+        val resources = Vector("original-b", "original-a")
+        val observed = OperationResponse(org.goldenport.record.Record.data("materialRef" -> "urn:fixture:material"))
+        session.producer.respondWith(Consequence.success(observed))
+        When("the original caller asks Workbench for resource observations")
+        val result = session.execute("observeMaterial",
+          Vector("materialRef" -> "urn:fixture:material", "evidenceResourceIds" -> resources))
+        Then("the exact Material observation request reaches Lake in the retained caller context")
+        result.TAKE should be theSameInstanceAs observed
+        session.producer.calls.map(_.request.operation) shouldBe Vector("getMaterial")
+        val captured = session.producer.calls.head
+        captured.request.properties.map(property => property.name -> property.value) shouldBe
+          List("materialRef" -> "urn:fixture:material", "evidenceResourceIds" -> resources)
+        captured.context.security should be theSameInstanceAs session.contexts.last.security
       }
     }
 
