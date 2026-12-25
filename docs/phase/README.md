@@ -8,6 +8,14 @@ Participant update/approval screens, the complete S1 update pipeline and new int
 Use private properties and storage for real configuration, originals, personal information and secrets.
 Existing numbered Phase/checklist states and independent work remain unchanged. Additional Studio development/new integration remains on hold; Commons can consume shared contracts without requiring it.
 
+## Information route to Ideas — 2026-12-25
+
+The [bounded plan](information-to-idea-plan.md) connects approved Information to
+the Idea architecture: CNCF makes the Ideas, and the Workbench stays with
+Information operations. The TKW-IDEA-01..04 ledger is OPEN, takes no Phase number
+and starts no Session. Accepted Phases, the December delivery plan and existing
+priorities are unchanged. See the [note](../notes/information-and-ideas.md).
+
 ## EAI Material consumer workstream — 2026-11-02
 
 [EAI Material consumer acceptance](eai-material-consumer-plan.md) adds bounded
