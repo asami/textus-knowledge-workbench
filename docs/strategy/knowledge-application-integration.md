@@ -39,6 +39,15 @@ This document is the canonical cross-project strategy and status view for Textus
 
 Detailed implementation remains owned by each repository's Phase documents. This strategy owns coordination, dependencies, integration milestones, and the current end-to-end target.
 
+## Information in the Idea architecture — 2026-12-25
+
+Textus has three stages: Information, Idea and Fact. The Workbench stands at the first,
+where a person confirms Information, and `textus-fact-lens` provides the last.
+CNCF stores Information and makes its Ideas, Textus SIE joins them, and
+`textus-fact-lens` provides FactScenes. The Workbench handles only operations on
+Information and Candidates. Rules, BoK terms and Entities stay with their owners.
+The [plan](../phase/information-to-idea-plan.md) is unstarted.
+
 ## Architectural direction
 
 The server and client expose two deliberately different contracts:
