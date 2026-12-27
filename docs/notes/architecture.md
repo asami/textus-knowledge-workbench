@@ -127,11 +127,22 @@ TKW owns canonical Information and is its interactive admission layer. The [Admi
 
 An Idea is a projection of Information, not a second source. A correction is made to the Information. TKW does not call SIE or `textus-fact-lens`.
 
+What earlier documents and the present code call Knowledge, formed from Information, is an Information Idea. Its creation is divided as follows:
+
+| Component | Part |
+| --- | --- |
+| CNCF | Provides the function that creates an Information Idea, and manages its storage and versions |
+| TKW | Holds the work in which a person reviews and approves the meaning (`SemanticFormationWork`), and drives the creation by calling CNCF |
+| SIE | Joins the Information Ideas with those for terms and Entities |
+
+This is the target. In version 0.1.1 the storage model and repository already come from CNCF, but `KnowledgeFormation` in TKW assembles the content and keeps it in the TKW datastore under the name Knowledge. The code stays as it is until CNCF provides the creation function.
+
 Open points:
 
-- How CNCF makes an Idea from the Information Entity of TKW.
+- When an Information Idea is created: at the registration of Information, at the approval of its meaning, or at both.
+- How the creation function of CNCF reads the Information Entity of TKW.
+- Where the proposal and validation of a meaning, now in TKW, belong.
 - How admitted Information, which is immutable, is revised or withdrawn.
-- Whether semantic formation, which TKW also implements (`KnowledgeFormation`, `SemanticFormationWork`), stays in TKW beside the Idea stage.
 
 ## Primary use case: Form and admit Information
 
