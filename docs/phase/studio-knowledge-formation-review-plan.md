@@ -11,7 +11,8 @@ Existing numbered Phase/checklist states and independent work remain unchanged. 
 status=planned
 planned_at=2026-10-29
 consumer=nict-editing-studio Phase 4
-semantic_producer=goldenport-cncf (creation and management of Information Ideas; Phase not assigned)
+semantic_producer=goldenport-cncf (creation and management of Information Ideas; Phase 114 Stage 3)
+meaning_proposals=textus-semantic-integration-engine Phase 8
 revised_at=2026-12-27
 
 What this plan called Knowledge is an Information Idea. CNCF provides its creation and
@@ -28,7 +29,7 @@ or make that proposal a prerequisite for Studio's connected route.
 | ID | Delivery | Studio mapping | Status |
 | --- | --- | --- | --- |
 | TKW-KF01 | Inventory existing work/decision APIs; bind the semantic target and decision/result relationship with the CNCF creation function, reusing native state where meaningful. | ESS4-01 | OPEN |
-| TKW-KF02 | Provide common saved work, correction, review and explicit approval actions consumed by Studio; delegate the creation of the Information Idea to CNCF. | ESS4-02 | OPEN |
+| TKW-KF02 | Provide common saved work, correction, review and explicit approval actions consumed by Studio; take proposals of a meaning from SIE, and delegate the creation of the Information Idea to CNCF. | ESS4-02 | OPEN |
 | TKW-KF03 | Verify persisted work/decisions and source/result trace in the composed saved-data route; publish the bounded consumer handoff. | ESS4-03 | OPEN |
 
 - [ ] Common review is owned here; neither Studio nor CNCF creates a parallel
@@ -36,7 +37,8 @@ or make that proposal a prerequisite for Studio's connected route.
 - [ ] Already admitted Information is the input. Its prior approval does not
   authorize formation for a new semantic target; correction requires new approval.
 - [ ] Information Ideas are created and managed by CNCF; Workbench keeps no canonical
-  store of its own for them. The owner of proposing a meaning is decided.
+  store of its own for them. SIE proposes candidates for a meaning, and Workbench keeps
+  the person's decision.
 - [ ] Existing TKL original navigation and accepted source correspondence are reused.
 - [ ] Restart and uncertain result handling preserve the current work/decision
   references using native infrastructure, without copied-state/hash/TTL machinery.

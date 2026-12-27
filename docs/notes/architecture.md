@@ -125,7 +125,7 @@ overwrite content or renew approval.
 
 TKW owns canonical Information and is its interactive admission layer. The [Admission contract](../spec/candidate-information-admission.md) defines registration and readback. Existing SemanticContext, SemanticGrounding, GroundingCandidate and related CNCF capabilities should be reused where semantics match, rather than introducing a second canonical layer.
 
-An Idea is a projection of Information, not a second source. A correction is made to the Information. TKW does not call SIE or `textus-fact-lens`.
+An Idea is a projection of Information, not a second source. A correction is made to the Information. TKW does not pass Ideas to SIE and does not call `textus-fact-lens`.
 
 What earlier documents and the present code call Knowledge, formed from Information, is an Information Idea. Its creation is divided as follows:
 
@@ -133,7 +133,7 @@ What earlier documents and the present code call Knowledge, formed from Informat
 | --- | --- |
 | CNCF | Provides the function that creates an Information Idea, and manages its storage and versions |
 | TKW | Holds the work in which a person reviews and approves the meaning (`SemanticFormationWork`), and drives the creation by calling CNCF |
-| SIE | Joins the Information Ideas with those for terms and Entities |
+| SIE | Proposes candidates for the meaning, and joins the Information Ideas with those for terms and Entities |
 
 This is the target. In version 0.1.1 the storage model and repository already come from CNCF, but `KnowledgeFormation` in TKW assembles the content and keeps it in the TKW datastore under the name Knowledge. The code stays as it is until CNCF provides the creation function.
 
@@ -141,7 +141,8 @@ Open points:
 
 - When an Information Idea is created. There is a need both for using Ideas before their meaning is approved and for not using them. Proposal: a basic Idea at the registration of Information and a new version at the approval of its meaning, with the state carried by the Idea and approved Ideas only as the default for use.
 - How the creation function of CNCF reads the Information Entity of TKW.
-- Where the proposal and validation of a meaning, now in TKW, belong.
+- How TKW obtains a proposal of a meaning from SIE, directly or through CNCF. TKW itself makes simple proposals until then.
+- Where the validation of a meaning, now in TKW, belongs.
 - How admitted Information, which is immutable, is revised or withdrawn.
 
 ## Primary use case: Form and admit Information
