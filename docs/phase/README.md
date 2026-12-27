@@ -12,7 +12,7 @@ Existing numbered Phase/checklist states and independent work remain unchanged. 
 
 The [bounded plan](information-to-idea-plan.md) connects approved Information to
 the Idea architecture: CNCF makes the Ideas, and the Workbench stays with
-Information operations. The TKW-IDEA-01..04 ledger is OPEN, takes no Phase number
+Information operations. The TKW-IDEA-01..05 ledger is OPEN, takes no Phase number
 and starts no Session. Accepted Phases, the December delivery plan and existing
 priorities are unchanged. See the [note](../notes/information-and-ideas.md).
 
