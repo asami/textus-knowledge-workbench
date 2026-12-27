@@ -27,7 +27,10 @@ considered for it.
   operation.
 - Its results reach reasoning only through registered Information. The storage
   route therefore matters more than before: Information that CNCF does not store
-  does not become an Idea.
+  does not become an Idea. Version 0.1.0 already keeps admitted Information in the
+  Workbench's own Entity, which CNCF persists.
+- The three stages have two ends. People confirm Information in the Workbench, and
+  applications and generative AI receive Facts from `textus-fact-lens`.
 - A conclusion derived from rules and then approved can come back as a premise.
   Keeping its origin visible is the main new requirement.
 - Accepted Phases already meet their own contracts. The differences are recorded

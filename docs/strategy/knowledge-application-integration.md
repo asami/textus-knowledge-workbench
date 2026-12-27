@@ -41,7 +41,8 @@ Detailed implementation remains owned by each repository's Phase documents. This
 
 ## Information in the Idea architecture — 2026-12-25
 
-Information approved here is an entrance to the IdeaSpace and to reasoning input.
+Textus has three stages: Information, Idea and Fact. The Workbench stands at the first,
+where a person confirms Information, and `textus-fact-lens` provides the last.
 CNCF stores Information and makes its Ideas, Textus SIE joins them, and
 `textus-fact-lens` provides FactScenes. The Workbench handles only operations on
 Information and Candidates. Rules, BoK terms and Entities stay with their owners.

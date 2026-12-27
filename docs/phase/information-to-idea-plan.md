@@ -10,7 +10,9 @@ depends_on=CNCF Phase 114 Stage 3 (planned in [goldenport-cncf PR 8](https://git
 ## Goal and boundary
 
 Confirm that Information approved in the Workbench can become an Idea, and that
-unconfirmed AI explicit knowledge enters as a Candidate with usable grounds.
+unconfirmed AI explicit knowledge enters as a Candidate with usable grounds. This
+connects both ends of the stages Information, Idea and Fact: Information confirmed in the
+Workbench, and Facts provided by `textus-fact-lens`.
 
 This is a bounded workstream without a Phase number. It reuses accepted contracts
 and does not reopen Phases 1, 1.1, 2 or 3. It adds no Idea, Fact or rule model, no
@@ -23,15 +25,15 @@ drafting Candidates with AI.
 
 | ID | Delivery | Waits for | Status |
 | --- | --- | --- | --- |
-| TKW-IDEA-01 | Decide with the owner how admission moves to Information stored by CNCF, using CD-WB-01 of the delivery plan instead of a second inventory | Owner decision | OPEN |
+| TKW-IDEA-01 | Agree with CNCF how it makes an Idea from the `Information` Entity that admission creates, using CD-WB-01 of the delivery plan instead of a second inventory | CNCF P114-11 | OPEN |
 | TKW-IDEA-02 | Specify a reference to a derived Fact as evidence, and the mark that a value came from a derivation | `textus-fact-lens` P1-A | OPEN |
-| TKW-IDEA-03 | Verify that a revision and a withdrawal made through the Workbench raise the CNCF change Event | TKW-IDEA-01, CNCF P114-13 | OPEN |
+| TKW-IDEA-03 | Specify how immutable Information is revised or withdrawn, and verify that a revision and a withdrawal made through the Workbench raise the CNCF change Event | TKW-IDEA-01, CNCF P114-13 | OPEN |
 | TKW-IDEA-04 | Verify the cycle: AI conclusion, Candidate, human approval, Information, Idea | TKW-IDEA-01 to 03 | OPEN |
 
 ## Checklist
 
-- [ ] TKW-IDEA-01: The accepted route stores Information in CNCF, and the affected
-  specification and architecture note are updated with the owner's approval.
+- [ ] TKW-IDEA-01: CNCF makes an Idea from admitted Information without a second
+  Information model. The architecture note agrees with the admission specification.
 - [ ] TKW-IDEA-02: Evidence that is a derived Fact keeps its versions and origin.
   Missing premises block approval in the same way as missing evidence.
 - [ ] TKW-IDEA-03: Each change leads to one Event. The Workbench sends nothing to
