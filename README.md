@@ -1,5 +1,7 @@
 # Textus Knowledge Workbench
 
+The [Phase index](docs/phase/README.md) records completed and planned Workbench development.
+
 Phase 2 Material-to-Candidate contract and native creation are accepted through
 P2-02 commit `b40de62c19a34d50a45276445e57f42576355e40` (native compile,
 48 tests in five suites including PostgreSQL, and independent review).
@@ -17,9 +19,8 @@ unverified without revision/snapshot; Review/Approve remained unavailable.
 Final full receipt 672 passed 71 tests/nine suites including PostgreSQL 17.11.
 Normal full tests require no real credentials/browser; opt-in connected receipt
 659 and controlled approval/browser receipt 484 remain separate. The first
-whole-Phase review returned documentation REPAIR (issue-6). This source repair
-awaits independent closing review and native closure/local release; Phase 2 is
-not yet complete. The opt-in browser fixture writes
+whole-Phase review returned documentation REPAIR (issue-6). Phase 2 subsequently
+closed at `7c320293` with the completion record in `a530dd82`. The opt-in browser fixture writes
 an owner-only `target/material-candidate-real-browser-ready.json`; enter its random
 disposable `testToken` in `#token` before following the existing twelve-minute
 procedure. Native and HTTP clients use the same ordinary provider-authenticated
@@ -85,9 +86,7 @@ Material/resource selection to native Candidate registration. Retain a caller-ow
 same-intent resend returns current work without source reads or overwriting human
 edits. Initial evidence stays unverified and unversioned. See the
 [Material-backed work contract](docs/spec/material-candidate-work-v1.md).
-The generated/native implementation and all four Phase 2 Steps are accepted;
-final full validation passed. Closing review, closure recording and local release
-remain workflow-owned. The PostgreSQL specification uses the
+The PostgreSQL specification uses the
 same Testcontainers PostgreSQL 17.11 fixture approach as KnowledgeHub and requires
 that image to be available locally; it never falls back to SQLite.
 All Candidate operations remain outside MCP publication. STEP-2 is accepted

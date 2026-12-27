@@ -1,11 +1,12 @@
 # Phase 3 Checklist — Versioned Material Evidence to Information
 
-status=in-progress
+status=closed
 owner=textus-knowledge-workbench
 phase=phase-3.md
 
-This ledger starts unchecked. Native issued work, actual checks/review and commits
-supply acceptance; a planning draft or caller narrative supplies none.
+Phase 3 closed at release `4e857b9`. The Step boxes below retain their
+pre-closure snapshot. The native completion record at the end of this file
+records acceptance. P3-04's local delivery is `a8b4da3`.
 
 ## P3-01
 
@@ -43,7 +44,7 @@ Stage Status:
 - [x] P3-03-C: Structured denied/missing/changed/stale/unknown outcomes retain known identities, private original handling and no automatic mutation replay.
 - [x] P3-03-D: Pass affected HTTP/view/browser checks with actual served-browser evidence and independent review, then complete the local Step commit.
 
-## P3-04
+## P3-04 — Snapshot at Step issue
 
 Stage Status:
 - Current status: IN_PROGRESS
@@ -55,7 +56,7 @@ Stage Status:
 - [ ] P3-04-C: A domain-neutral consumer and negative/unknown cases demonstrate the shared contract; real/controlled evidence and service/end-user attribution remain distinct.
 - [ ] P3-04-D: Record source/consumption/handoff limitations, pass selected connected checks and independent review, then complete the local Step commit.
 
-## Phase closure
+## Phase closure snapshot before release
 
 Stage Status:
 - Current status: OPEN

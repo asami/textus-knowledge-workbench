@@ -3,24 +3,23 @@
 ## Commons release boundary — 2026-11-15
 
 The December 11 milestone is a team-restricted read-only Web application over knowledge extracted and reviewed privately from eligible 2026 mail.
-The [owner delivery plan](../phase/commons-demo-delivery-plan.md) defines the selected pre-release work and later extensions.
+The [Phase 6 plan](../phase/phase-6.md) defines the Workbench contribution to the release.
 Participant update/approval screens, the complete S1 update pipeline and new integration of both knowledge sources are outside the initial release.
 Use private properties and storage for real configuration, originals, personal information and secrets.
 Existing numbered Phase/checklist states and independent work remain unchanged. Additional Studio development/new integration remains on hold; Commons can consume shared contracts without requiring it.
 
-## Current delivery — TKW Phase 3 (2026-10-28)
+## Delivered baseline — TKW Phase 3 (2026-10-28)
 
-[Phase 3](../phase/phase-3.md) continues accepted Material-backed Candidate work with genuine
-TKL source-version evidence, explicit Review/Approve and confirmed KnowledgeHub
-Information. Session `963ef583fb3d4acdc16123c1d3032d13` issued P3-01. The
-[Phase 3 checklist](../phase/phase-3-checklist.md) owns progress; its items are not yet accepted.
+[Phase 3](../phase/phase-3.md) closed at release `4e857b9` in Session
+`963ef583fb3d4acdc16123c1d3032d13`. Its [checklist](../phase/phase-3-checklist.md)
+retains the completion record for versioned TKL evidence through human Review/Approve and Information Admission.
 
 Phase 2 is complete at `7c320293`, with same-owner completion-record commit
 `a530dd82`; its implementation and prior checks/review/synchronization remain
 retained. Earlier dated progress text below is historical and does not reopen
 that Phase. Studio Phase1.2/full Studio K04 remain separately held.
 
-The current TKL public metadata projection omits source revision/snapshot.
+At Phase 3 entry, the TKL public metadata projection omitted source revision/snapshot.
 CNCF FileStoreMetadata already exposes an optional observed provider version,
 which is explicitly not a promise of version-pinned reads. P3-01 requests
 TKL-owned public evidence/read correspondence through native dependency-scope
@@ -198,14 +197,14 @@ Their minimal representation is owned by TKW; preparation execution stays with T
 | --- | --- | --- |
 | 1 | [TKW Phase 1 — Candidate Formation](../phase/phase-1.md) | Existing items 1-4: runnable component, durable registration/lookup, evidence-aware edit/ground/review/approval and both fixture views; create root build.sbt and pass bootstrap full validation |
 | 2 | [TKW Phase 1.1 — KnowledgeHub Admission](../phase/phase-1.1.md) | Former item 5: actual canonical Information Admission, confirmed outcome and Candidate/Evidence trace; final owner of the repository-complete SBT suite for both Phases |
-| 3 | [TKW Phase 2 — Material-backed Candidate Work](../phase/phase-2.md) | Existing Material -> Candidate/source correspondence -> Workbench edit/decision, neutral consumer and Phase-local full validation/review/closure; All four Steps accepted through P2-04 `166f10c5`; full receipt 672 passed; documentation repair/closing review and native local release pending. |
+| 3 | [TKW Phase 2 — Material-backed Candidate Work](../phase/phase-2.md) | Existing Material → Candidate/source correspondence → Workbench edit/decision and a neutral consumer. All four Steps passed, full receipt 672 passed, and the Phase closed at `7c320293`. |
 
-Current handoff (2026-10-28): Phase 1.1's native Session
+Historical handoff (2026-10-28): Phase 1.1's native Session
 `dc5aec0f04843c377ad539f04783861f` completed at local release
 `43205e2db92a3fb70ea618971b5e7a6e2b82a856`. KnowledgeHub's accepted change is
 locally committed at `4fad532f798925c797736a2e7c1bb8cd7ecdeb7f`. Retain both
 closures and their independent review/validation evidence. Editing Studio
-Phase 1.2 is on hold by user direction. The active delivery is
+Phase 1.2 is on hold by user direction. The subsequent Workbench delivery was
 [TKW Phase 2 — Material-backed Candidate Work](../phase/phase-2.md),
 using the Workbench browser and a neutral consumer fixture under K03/K04.
 Actual Studio consumer integration remains separately owned. The
@@ -227,11 +226,8 @@ are separate from controlled ready-evidence approval in receipt 484. The real
 caller is the admitted fixture service `editing-studio-mobile-development`, not
 real end-user OAuth; unversioned evidence stays unverified.
 
-The first whole-Phase review returned REPAIR solely for stale current ledgers
-and handoff. This documentation repair is authored; independent closing review,
-native closure recording and the distinct local release remain pending. Planning
-alone supplied no execution or acceptance. Main integration, push and external
-publication remain excluded.
+The first whole-Phase review returned REPAIR for stale ledgers and handoff.
+The subsequent Phase 2 release and completion records are `7c320293` and `a530dd82`.
 
 Historical status (2026-10-27): Phase 1 is closed by local release binding
 `tkw-phase1-final-closure-20261027@1`, retaining all four accepted Steps,
@@ -330,6 +326,29 @@ Accepted phase phase-2.
 Evidence: 8e7f63e6e34ec5b0aefe9aff93509af9:ordered-local-completion@1
 Evidence: file:///Users/asami/src/Project2026/nict-editing-studio/.codex-workflow/checkouts/tkw-step3/target/sm-workflow/tasks/tkw-phase2-20261028/phase-review2-result.json
 Local record/commit closure is runtime-owned; later publication, return and synchronization outcomes are recorded separately.
+
+## 9. Development Item Status
+
+The [Workbench Phase index](../phase/README.md) lists planned implementation and acceptance. The identifiers retained below map earlier owner plans to their numbered Phase.
+
+| Earlier plan and items | Workbench delivery | Owning Phase |
+| --- | --- | --- |
+| BMFT-01/04/06 in the [existing-Material extension](../phase/eai-material-consumer-plan.md#immediate-existing-material-demo-contribution--2026-11-08) | Generic Candidate and Admission behavior for the Studio demo | [Phase 5](../phase/phase-5.md) |
+| CD-WB-01 through CD-WB-04 in the [Commons plan](../phase/commons-demo-delivery-plan.md) | Shared saved work, explicit human approval and durable Commons reopen | [Phase 6](../phase/phase-6.md) |
+| WB-EAI-01 through WB-EAI-03 in the [EAI plan](../phase/eai-material-consumer-plan.md) | Workbench intake and original access for actual TKL mail/mobile Materials | [Phase 7](../phase/phase-7.md) |
+| TKW-IDEA-01 through TKW-IDEA-05 in the [Information → Idea proposal](https://github.com/asami/textus-knowledge-workbench/pull/1) | CNCF Idea creation from registered Information, SIE meaning proposals, and derived-Fact evidence | [Phase 8](../phase/phase-8.md) |
+| TKW-KF01 through TKW-KF03 in the [Studio contribution](../phase/studio-knowledge-formation-review-plan.md) | Studio consumer qualification for common saved work and explicit approval | [Phase 9](../phase/phase-9.md), held |
+
+### Phase 4 reservation
+
+The earlier AI-assisted Candidate drafting proposal reserves Phase 4. The
+proposal remains a development candidate until its scope and acceptance are
+defined. Phase 8 uses the existing Candidate route to qualify an application
+submitting an AI conclusion, with explicit human approval.
+
+### Other development candidates
+
+- The [Phase 1 split record](../journal/2026/10/2026-10-02-workbench-development-plan.md#phase-split--2026-10-02) deferred TKL feedback and correlated preparation for an existing Candidate. The current [Material preparation operations](../spec/material-research-preparation-v1.md) provide part of that route. Candidate-level feedback and applying a returned result to the same Candidate remain a development candidate until the remaining producer contract and acceptance are defined.
 
 <!-- sm-workflow completion 963ef583fb3d4acdc16123c1d3032d13 phase phase-3 -->
 Accepted phase phase-3.

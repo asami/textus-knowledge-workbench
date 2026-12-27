@@ -1,6 +1,10 @@
 # Shared editing applications and TKL integration plan
 
-## Current delivery — TKW Phase 3 (2026-10-28)
+## Phase ownership
+
+This document records the cross-project integration and its historical handoffs. Workbench delivery is tracked in the [Phase index](README.md). The accepted Workbench scope of TKW-K01 through TKW-K04 is recorded in [Phase 2](phase-2.md) and [Phase 3](phase-3.md). The original Studio Phase 1.2 consumer obligation remains with Studio. New Workbench–Studio Information Idea acceptance belongs to [Phase 9](phase-9.md).
+
+## Historical delivery — TKW Phase 3 (2026-10-28)
 
 [Phase 3](phase-3.md) continues accepted Material-backed Candidate work with genuine
 TKL source-version evidence, explicit Review/Approve and confirmed KnowledgeHub
@@ -21,11 +25,10 @@ add a provider adapter. New upstream source edits, main/push/publication and
 real Drive creation/materialize replay are not part of this initial authoring.
 
 
-status=planned
 planned_at=2026-10-21
 spec=../spec/knowledge-editing-component-boundary.md
 
-## Current handoff — 2026-10-28
+## Historical Phase 2 handoff — 2026-10-28
 
 The active delivery is [TKW Phase 2 — Material-backed Candidate Work](phase-2.md):
 K03 and the Workbench-owned neutral-consumer portion of K04. Editing Studio

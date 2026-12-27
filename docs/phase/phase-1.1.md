@@ -7,7 +7,7 @@ TKL access/processing does not own human approval or parallel admission.
 The [Material integration plan](knowledge-editing-integration-plan.md) has
 separate reference acceptance and does not replace this Phase's obligations.
 
-status=release-candidate
+status=closed
 split_full_test_policy=final-only
 split_full_validation_method=sbt-full-suite
 split_validation_bootstrap=none
@@ -18,9 +18,14 @@ depends_on=phase-1.md
 Updated: 2026-10-28
 Split from: [Phase 1](phase-1.md#applied-split--2026-10-02)
 Predecessor: [Phase 1 — Candidate Formation](phase-1.md)
-Successor: none selected; feedback/preparation remain future work
+Successor: [Phase 2 — Material-backed Candidate Work](phase-2.md)
+Deferred feedback/preparation: [Development Item Status](../strategy/knowledge-application-integration.md#other-development-candidates)
 
-Current execution: the [checklist](phase-1.1-checklist.md) tracks the native
+Native Session `dc5aec0f04843c377ad539f04783861f` completed at local release
+`43205e2db92a3fb70ea618971b5e7a6e2b82a856`. The [checklist](phase-1.1-checklist.md)
+retains the release-candidate evidence.
+
+Release-candidate snapshot: the checklist tracked the native
 `P11-01` connected work item covering the unchanged items 5a/5b/5c below.
 Phase 1 remains closed at `f96057bd85f17b5647c520e2f00e690e14c63363`.
 Native Session `dc5aec0f04843c377ad539f04783861f` accepted the independent
@@ -33,11 +38,9 @@ including real PostgreSQL). Fresh aggregate Phase receipt
 passed all 60 tests across seven suites for the Phase 1 -> 1.1 sequence.
 
 The first independent whole-Phase review retained the implementation/integration
-judgments and requested only canonical status synchronization (`issue-3`). This
-release-candidate document repair awaits native qualification and scoped review.
-Phase acceptance, final release and closure remain pending their native owners;
-this source snapshot does not claim those effects or supersede the Session's
-subsequent state. Earlier failures, resolved issues and evidence limits are
+judgments and requested only canonical status synchronization (`issue-3`).
+At that snapshot the documentation repair awaited native qualification and scoped
+review. Earlier failures, resolved issues and evidence limits are
 retained in the [checklist](phase-1.1-checklist.md).
 
 ## Goal

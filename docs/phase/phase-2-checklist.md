@@ -1,12 +1,16 @@
 # Phase 2 Checklist — Material-backed Candidate Work
 
-status=in-progress
+status=closed
 planned_at=2026-10-28
 owner=textus-knowledge-workbench
 execution_started=true
 phase=phase-2.md
 
-This is the execution ledger for [TKW Phase 2](phase-2.md). Native Session
+Phase 2 closed at local release `7c320293`; the same-Session completion record
+is in `a530dd82`. The original checklist entries below retain the earlier Step
+and pre-release evidence.
+
+Native Session
 `8e7f63e6e34ec5b0aefe9aff93509af9` closed P2-01 at `98adb364` after selected
 checks and independent review, then closed P2-02 at `b40de62c` after compile,
 48 tests across five suites including PostgreSQL, and independent review.
@@ -15,8 +19,7 @@ P2-04 closed at `166f10c5b95a800a09f457003891ac77a5f72211` after connected
 checks and independent review. Final full validation passed at receipt
 `8e7f63e6e34ec5b0aefe9aff93509af9:ordered-validation:672:validation@1`.
 The first whole-Phase review returned REPAIR for stale documentation (issue-6).
-This documentation repair is authored; closing review, native closure recording
-and the distinct local release remain pending. Retain failed attempts and limits.
+That pre-release snapshot preceded native closure. It retains failed attempts and limits.
 The [Phase index](README.md) owns navigation; the
 [implementation considerations](../notes/material-candidate-work-design.md)
 remain non-normative design input.
@@ -135,7 +138,7 @@ Four earlier failed fixture preconditions remain in history.
   update only the demonstrated K03/K04 checklist scope and complete the local
   P2-04 acceptance commit through the normal execution owner.
 
-## Phase closure
+## Phase closure snapshot before release
 
 Stage Status:
 - Current status: OPEN

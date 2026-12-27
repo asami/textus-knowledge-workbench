@@ -1,5 +1,11 @@
 # Phase 1.1 execution checklist
 
+status=closed
+phase=phase-1.1.md
+
+Native Session `dc5aec0f04843c377ad539f04783861f` completed at local release
+`43205e2db92a3fb70ea618971b5e7a6e2b82a856`. The ledger below is the retained preparation snapshot.
+
 Status at release-candidate preparation: implementation and aggregate tests
 qualified; document repair and native Phase closure pending.
 

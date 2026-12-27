@@ -8,4 +8,4 @@ checklist or parallel workstream.
 
 See the [Phase index](README.md) for its predecessor and the
 [planning journal](../journal/2026/10/2026-10-28-material-candidate-work-planning.md)
-for the correction history. Phase execution has not started.
+for the correction history. Phase 2 is closed at `7c320293`.

@@ -1,6 +1,6 @@
 # Phase 2 — Material-backed Candidate Work
 
-status=in-progress
+status=closed
 planned_at=2026-10-28
 owner=textus-knowledge-workbench
 execution_started=true
@@ -22,7 +22,10 @@ execution ledger is [Phase 2 Checklist](phase-2-checklist.md). The earlier
 unnumbered delivery draft is superseded; it is not a parallel execution ledger.
 Phase planning does not start a Goal, adopt a native Plan or claim acceptance.
 
-## Current execution — 2026-10-28
+## Execution history — 2026-10-28
+
+Phase 2 closed at local release `7c320293`, with the same-Session completion
+record committed at `a530dd82`.
 
 Native Session `8e7f63e6e34ec5b0aefe9aff93509af9` started from plan commit
 `0be13b99f4fbdb1829b7a128d418e1b7bc82b834` on dedicated branch
@@ -52,9 +55,7 @@ passed 71 tests in nine suites including PostgreSQL 17.11 on that accepted
 product candidate. Normal full validation excludes opt-in cloud/browser work;
 receipts 659 and 484 retain real and controlled browser observations separately.
 The initial whole-Phase review confirmed behavior and validation but returned
-REPAIR for stale documentation (issue-6). This documentation repair is authored;
-independent closing review, native closure recording and the distinct local
-release remain pending. The Phase remains open.
+REPAIR for stale documentation (issue-6) before the native closing review and release.
 
 ## Inputs and preserved acceptance
 

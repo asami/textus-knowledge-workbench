@@ -1,6 +1,6 @@
 # Phase 3 — Versioned Material Evidence to Information
 
-status=in-progress
+status=closed
 owner=textus-knowledge-workbench
 predecessor=phase-2.md
 checklist=phase-3-checklist.md
@@ -16,7 +16,11 @@ Information with the same approved target and trace. Workbench browser and a
 neutral consumer demonstrate the common contract. This is ordinary Phase 3, not
 a child of held Editing Studio Phase 1.2; no Phase 2.1 is currently defined.
 
-## Current execution
+## Execution history
+
+Phase 3 closed at local release `4e857b9` in Session
+`963ef583fb3d4acdc16123c1d3032d13`. The [checklist](phase-3-checklist.md)
+retains the earlier Step evidence and the native completion record.
 
 Native Session `963ef583fb3d4acdc16123c1d3032d13` started at `a530dd82` on
 `codex/tkw-phase3-versioned-evidence`. Its original four-Step Plan is retained
@@ -42,7 +46,7 @@ Hub Admission, three evidence applications and ten decisions. The no-op preserve
 approval/revision; version changes invalidated approval; denial and lost ACK were
 reconciled through reads without replay. TKL was controlled, not a real provider.
 
-P3-04 is now issued for the existing real read-only Material, exact canonical
+P3-04 was issued for the existing real read-only Material, exact canonical
 Information/native trace and PostgreSQL restart.
 TKL source remains on dedicated `codex/tkw-phase3-material-evidence` from `3619fbff`;
 its accepted producer candidate is retained without main/remote changes. The
