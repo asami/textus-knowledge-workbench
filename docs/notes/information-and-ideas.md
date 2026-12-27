@@ -51,18 +51,23 @@ no MCP operation for this.
 ## Ideas before and after approval of their meaning
 
 The owner sees a need both for using Ideas before their meaning is approved and for not
-using them (2026-12-27). The rest of this section is a proposal, shared with
+using them (2026-12-27).
+
+**Decided** (2026-12-28 JST): an Idea before approval holds only the content of the
+registered Information. Candidates for a meaning that no person has confirmed are not part
+of it.
+
+The rest of this section is a proposal, shared with
 [goldenport-cncf PR 8](https://github.com/asami/goldenport-cncf/pull/8).
 
-1. When Information is registered, the Workbench asks CNCF for a basic Idea. It holds only
-   the content of the confirmed Information, and no candidate for its meaning.
+1. When Information is registered, the Workbench asks CNCF for a basic Idea with that
+   content.
 2. When a person approves the meaning, the Workbench asks CNCF for a new version of the
    same Idea.
 3. The Idea carries whether its meaning is approved. SIE searches and `textus-fact-lens`
    use only approved Ideas by default, and others when they are chosen explicitly.
 
-Whether Ideas before approval may also include candidates for a meaning that no person has
-confirmed is open. An Information Candidate stays outside both steps. The approval here concerns the meaning, because
+An Information Candidate stays outside both steps. The approval here concerns the meaning, because
 Information itself is already confirmed by a person.
 
 ## What the present contract already gives
@@ -121,5 +126,4 @@ These are recorded, not changed.
 | How CNCF makes an Idea from the `Information` Entity, and the form of a revision or withdrawal | CNCF P114-11 and P114-13, with the Workbench plan |
 | Whether an Idea is created at registration and versioned at approval, as proposed above | The owner, CNCF P114-11.h |
 | How the Workbench obtains a proposal of a meaning from SIE, and where validation belongs | CNCF P114-11.h, with SIE Phase 8 and the Workbench plan |
-| Whether Ideas before approval may include candidates for a meaning that no person has confirmed | The owner |
 | The Information that `textus-knowledge-editor` manages for books, which could give one book two sources | The owners of both components |
