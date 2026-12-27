@@ -34,7 +34,9 @@ Decided:
   and manages them. What was called Knowledge formed from Information is an Information
   Idea.
 - The Workbench drives this creation: a person reviews and approves the meaning, and the
-  Workbench calls CNCF. It neither assembles nor stores Ideas, and does not call SIE.
+  Workbench calls CNCF. It neither assembles nor stores Ideas, and does not pass them to
+  SIE.
+- SIE proposes candidates for the meaning (2026-12-27). A candidate is not an approval.
 - Facts are a stage above Ideas. `textus-fact-lens` makes them, and the Workbench
   neither makes nor stores them.
 - A conclusion of generative AI is unconfirmed AI explicit knowledge, not a
@@ -59,7 +61,8 @@ using them (2026-12-27). The rest of this section is a proposal, shared with
 3. The Idea carries whether its meaning is approved. SIE searches and `textus-fact-lens`
    use only approved Ideas by default, and others when they are chosen explicitly.
 
-A Candidate stays outside both steps. The approval here concerns the meaning, because
+Whether Ideas before approval may also include candidates for a meaning that no person has
+confirmed is open. An Information Candidate stays outside both steps. The approval here concerns the meaning, because
 Information itself is already confirmed by a person.
 
 ## What the present contract already gives
@@ -91,7 +94,8 @@ From reading the source of version 0.1.1 at `41056be`; nothing was run.
    form of a revision is open.
 4. **Assembly in CNCF.** The assembly in `KnowledgeFormation` moves to CNCF, and the
    names change from Knowledge to Idea. The code changes only after CNCF provides the
-   function. Where proposing and validating a meaning belong is open.
+   function. Proposing a meaning moves to SIE. How the Workbench obtains a proposal,
+   directly or through CNCF, and where validation belongs are open.
 5. **From the Entity to an Idea.** The existing conversion in CNCF starts from the
    Information model of CNCF, while the Workbench has its own Entity type. How CNCF
    recognizes this Entity as Information is open.
@@ -116,5 +120,6 @@ These are recorded, not changed.
 | Form of a reference to a derived Fact, and the mark for a derived origin | The Workbench plan, with `textus-fact-lens` Phase 1 |
 | How CNCF makes an Idea from the `Information` Entity, and the form of a revision or withdrawal | CNCF P114-11 and P114-13, with the Workbench plan |
 | Whether an Idea is created at registration and versioned at approval, as proposed above | The owner, CNCF P114-11.h |
-| Where proposing and validating a meaning belong | CNCF P114-11, with the Workbench plan |
+| How the Workbench obtains a proposal of a meaning from SIE, and where validation belongs | CNCF P114-11.h, with SIE Phase 8 and the Workbench plan |
+| Whether Ideas before approval may include candidates for a meaning that no person has confirmed | The owner |
 | The Information that `textus-knowledge-editor` manages for books, which could give one book two sources | The owners of both components |

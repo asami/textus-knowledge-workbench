@@ -17,7 +17,7 @@ Workbench, and Facts provided by `textus-fact-lens`.
 This is a bounded workstream without a Phase number. It reuses accepted contracts
 and does not reopen Phases 1, 1.1, 2 or 3. CNCF creates and manages Information Ideas, and the
 Workbench drives the creation. The work adds no Idea, Fact or rule model here, no
-MCP operation and no call to SIE. The Commons delivery plan, the EAI Material
+MCP operation and no handover of Ideas to SIE. The Commons delivery plan, the EAI Material
 consumer plan and the Studio hold keep their scope and priority. No number is
 taken, because "Phase 4" is used in existing plans for a separate proposal on
 drafting Candidates with AI.
@@ -27,7 +27,7 @@ drafting Candidates with AI.
 | ID | Delivery | Waits for | Status |
 | --- | --- | --- | --- |
 | TKW-IDEA-01 | Agree with CNCF how it makes an Idea from the `Information` Entity that admission creates, and at which points, using CD-WB-01 of the delivery plan instead of a second inventory | CNCF P114-11.h | OPEN |
-| TKW-IDEA-05 | Drive the creation of an Information Idea by calling the CNCF function, as proposed at registration and at the approval of the meaning from `SemanticFormationWork`, replace the assembly in `KnowledgeFormation`, and rename Knowledge to Idea | TKW-IDEA-01, the creation function in CNCF, and agreement with Studio as a consumer | OPEN |
+| TKW-IDEA-05 | Drive the creation of an Information Idea by calling the CNCF function, as proposed at registration and at the approval of the meaning from `SemanticFormationWork`, replace the assembly in `KnowledgeFormation`, use proposals of a meaning from SIE instead of `proposeSemantics`, and rename Knowledge to Idea | TKW-IDEA-01, the CNCF function (P114-11.h specifies it, P114-13.c realizes it), P114-11.i for the rename, SIE Phase 8 for proposals, and agreement with Studio as a consumer | OPEN |
 | TKW-IDEA-02 | Specify a reference to a derived Fact as evidence, and the mark that a value came from a derivation | `textus-fact-lens` P1-A | OPEN |
 | TKW-IDEA-03 | Specify how immutable Information is revised or withdrawn, and verify that a revision and a withdrawal made through the Workbench raise the CNCF change Event | TKW-IDEA-01, CNCF P114-13 | OPEN |
 | TKW-IDEA-04 | Verify the cycle: AI conclusion, Candidate, human approval, Information, Idea | TKW-IDEA-01 to 03, 05 | OPEN |
@@ -44,8 +44,8 @@ drafting Candidates with AI.
   their handling is decided.
 - [ ] TKW-IDEA-02: Evidence that is a derived Fact keeps its versions and origin.
   Missing premises block approval in the same way as missing evidence.
-- [ ] TKW-IDEA-03: Each change leads to one Event. The Workbench sends nothing to
-  SIE itself.
+- [ ] TKW-IDEA-03: Each change leads to one Event. The Workbench passes no
+  Ideas to SIE itself.
 - [ ] TKW-IDEA-04: A conclusion is not usable as a Fact before approval, and its
   origin remains visible afterwards.
 - [ ] Existing focused specifications pass, and one independent review covers the
