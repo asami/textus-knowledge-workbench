@@ -26,8 +26,8 @@ drafting Candidates with AI.
 
 | ID | Delivery | Waits for | Status |
 | --- | --- | --- | --- |
-| TKW-IDEA-01 | Agree with CNCF how it makes an Idea from the `Information` Entity that admission creates, using CD-WB-01 of the delivery plan instead of a second inventory | CNCF P114-11 | OPEN |
-| TKW-IDEA-05 | Drive the creation of an Information Idea by calling the CNCF function from `SemanticFormationWork`, replace the assembly in `KnowledgeFormation`, and rename Knowledge to Idea | TKW-IDEA-01, the creation function in CNCF, and agreement with Studio as a consumer | OPEN |
+| TKW-IDEA-01 | Agree with CNCF how it makes an Idea from the `Information` Entity that admission creates, and at which points, using CD-WB-01 of the delivery plan instead of a second inventory | CNCF P114-11.h | OPEN |
+| TKW-IDEA-05 | Drive the creation of an Information Idea by calling the CNCF function, as proposed at registration and at the approval of the meaning from `SemanticFormationWork`, replace the assembly in `KnowledgeFormation`, and rename Knowledge to Idea | TKW-IDEA-01, the creation function in CNCF, and agreement with Studio as a consumer | OPEN |
 | TKW-IDEA-02 | Specify a reference to a derived Fact as evidence, and the mark that a value came from a derivation | `textus-fact-lens` P1-A | OPEN |
 | TKW-IDEA-03 | Specify how immutable Information is revised or withdrawn, and verify that a revision and a withdrawal made through the Workbench raise the CNCF change Event | TKW-IDEA-01, CNCF P114-13 | OPEN |
 | TKW-IDEA-04 | Verify the cycle: AI conclusion, Candidate, human approval, Information, Idea | TKW-IDEA-01 to 03, 05 | OPEN |
@@ -37,7 +37,9 @@ drafting Candidates with AI.
 - [ ] TKW-IDEA-01: CNCF makes an Idea from admitted Information without a second
   Information model. The architecture note agrees with the admission specification.
 - [ ] TKW-IDEA-05: Without approval of the current meaning, the Workbench does not ask for
-  an Idea based on it. An uncertain result is confirmed by reading and never created twice.
+  an Idea based on it. An Idea made at registration, if accepted, is marked as not approved
+  in its meaning and contains no candidate for it. A failure to make an Idea does not undo
+  the registration of Information. An uncertain result is confirmed by reading and never created twice.
   The Workbench keeps no store of its own for Ideas. Existing results remain readable or
   their handling is decided.
 - [ ] TKW-IDEA-02: Evidence that is a derived Fact keeps its versions and origin.

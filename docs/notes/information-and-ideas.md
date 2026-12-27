@@ -46,6 +46,22 @@ approval and registration it becomes Information, and returns as data through th
 IdeaSpace. This closes the cycle from Fact back to Information. The Workbench publishes
 no MCP operation for this.
 
+## Ideas before and after approval of their meaning
+
+The owner sees a need both for using Ideas before their meaning is approved and for not
+using them (2026-12-27). The rest of this section is a proposal, shared with
+[goldenport-cncf PR 8](https://github.com/asami/goldenport-cncf/pull/8).
+
+1. When Information is registered, the Workbench asks CNCF for a basic Idea. It holds only
+   the content of the confirmed Information, and no candidate for its meaning.
+2. When a person approves the meaning, the Workbench asks CNCF for a new version of the
+   same Idea.
+3. The Idea carries whether its meaning is approved. SIE searches and `textus-fact-lens`
+   use only approved Ideas by default, and others when they are chosen explicitly.
+
+A Candidate stays outside both steps. The approval here concerns the meaning, because
+Information itself is already confirmed by a person.
+
 ## What the present contract already gives
 
 From reading the source of version 0.1.1 at `41056be`; nothing was run.
@@ -99,6 +115,6 @@ These are recorded, not changed.
 | --- | --- |
 | Form of a reference to a derived Fact, and the mark for a derived origin | The Workbench plan, with `textus-fact-lens` Phase 1 |
 | How CNCF makes an Idea from the `Information` Entity, and the form of a revision or withdrawal | CNCF P114-11 and P114-13, with the Workbench plan |
-| When an Information Idea is created: at registration, at the approval of its meaning, or at both | The owner |
+| Whether an Idea is created at registration and versioned at approval, as proposed above | The owner, CNCF P114-11.h |
 | Where proposing and validating a meaning belong | CNCF P114-11, with the Workbench plan |
 | The Information that `textus-knowledge-editor` manages for books, which could give one book two sources | The owners of both components |
