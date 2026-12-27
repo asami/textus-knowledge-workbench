@@ -139,7 +139,7 @@ This is the target. In version 0.1.1 the storage model and repository already co
 
 Open points:
 
-- When an Information Idea is created. There is a need both for using Ideas before their meaning is approved and for not using them. Proposal: a basic Idea at the registration of Information and a new version at the approval of its meaning, with the state carried by the Idea and approved Ideas only as the default for use.
+- When an Information Idea is created. There is a need both for using Ideas before their meaning is approved and for not using them. Proposal: a basic Idea at the registration of Information and a new version at the approval of its meaning, with the state carried by the Idea and approved Ideas only as the default for use. Decided: an Idea before approval holds only the content of the registered Information, and no unconfirmed candidate for its meaning.
 - How the creation function of CNCF reads the Information Entity of TKW.
 - How TKW obtains a proposal of a meaning from SIE, directly or through CNCF. TKW itself makes simple proposals until then.
 - Where the validation of a meaning, now in TKW, belongs.
