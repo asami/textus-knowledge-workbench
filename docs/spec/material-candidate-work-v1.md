@@ -12,8 +12,8 @@ Consume [MaterialWork](material-work-reference-v1.md),
 [human work](candidate-formation-and-review.md) and
 [Workbench views](candidate-workbench-views.md). TKL owns Material/resource
 identity, global metadata and physical storage. Workbench owns creation intent,
-Candidate correspondence and human work. KnowledgeHub remains the canonical
-Information owner. Editing Studio Phase 1.2 remains a separately held consumer.
+Candidate correspondence and human work. Workbench also owns canonical
+Information, which CNCF persists. Editing Studio Phase 1.2 remains a separately held consumer.
 
 ## Public work operation
 
@@ -159,7 +159,7 @@ All persistence and final identity acknowledgement stay with existing public
 Candidate operations. `MaterialCandidateWorkSpec` covers public dispatch, invalid
 input/source failures, intent preservation, ordered-selector properties, unknown
 acknowledgement and actual PostgreSQL restart/native revision/authorization.
-The test-only PostgreSQL container follows KnowledgeHub's existing fixture approach.
+The test-only PostgreSQL container follows the existing Testcontainers fixture approach.
 P2-02 was accepted at `b40de62c19a34d50a45276445e57f42576355e40` after
 native generation/compile, 48 tests in five suites including actual PostgreSQL,
 and independent review. Those results cover P2-02; they do not establish P2-03
@@ -273,7 +273,7 @@ new shadow store or new query is introduced.
 
 `CreateCandidateFromMaterial`, `InformationCandidate`, `CandidateWorkEdit` and
 `CandidateApprovalTarget` carry an optional `structured` value. Its public typed
-wire shape matches KnowledgeHub's `InformationStructuredTarget`: ordered contents,
+wire shape matches `InformationStructuredTarget` of canonical Information: ordered contents,
 translations, annotations, contexts and sources, with nested media, workbook-cell,
 original-book and derivation values. Scalar content and context remain required or
 optional as before; old requests and persisted targets without `structured` retain
@@ -297,7 +297,7 @@ combining true with a structured replacement is invalid; false permits a
 replacement and otherwise preserves the value. Null is not a clear
 instruction. Any effective target change
 invalidates the previous approval. Admission submits the exact approved target to
-KnowledgeHub, and confirmation compares the complete returned trace and target.
+the `Information` service, and confirmation compares the complete returned trace and target.
 An uncertain admission is reconciled only by reading the reserved identity and is
 never replayed. Existing authentication, resource rights, revision and available
 versioned evidence rules remain in force.

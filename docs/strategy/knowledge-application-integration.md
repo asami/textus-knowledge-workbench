@@ -11,7 +11,7 @@ Existing numbered Phase/checklist states and independent work remain unchanged. 
 ## Current delivery — TKW Phase 3 (2026-10-28)
 
 [Phase 3](../phase/phase-3.md) continues accepted Material-backed Candidate work with genuine
-TKL source-version evidence, explicit Review/Approve and confirmed KnowledgeHub
+TKL source-version evidence, explicit Review/Approve and confirmed canonical
 Information. Session `963ef583fb3d4acdc16123c1d3032d13` issued P3-01. The
 [Phase 3 checklist](../phase/phase-3-checklist.md) owns progress; its items are not yet accepted.
 
@@ -85,7 +85,10 @@ The server determines **what is displayed and what can be acted on**. The client
 | Visual application UI | textus-flutter-application-framework | Supplied arm/variant-to-definition resolution and reusable List/Detail/Editor etc. visual realization |
 | Development driver | nict-editing-studio-app | UI-driven protocol/server-model proposals, declarative configuration/bindings and end-to-end consumer proof |
 | Editing Studio server | nict-editing-studio | Concrete application DisplayModel/projection/fixtures, application operations and server integration using CNCF contracts |
-| KnowledgeHub | nict-knowledgehub | Canonical Information/knowledge boundary; no ownership of generic UI protocol |
+| Information | textus-knowledge-workbench | Candidate and canonical Information lifecycle; no ownership of generic UI protocol |
+| Information persistence, Ideas for Information and Entities | goldenport-cncf | Physical persistence, and the planned conversion to Ideas |
+| IdeaSpace | textus-semantic-integration-engine | Joins and searches Ideas (planned) |
+| Facts | textus-fact-lens | Makes Facts from the IdeaSpace and provides FactScenes (planned) |
 
 NICT repositories should contain only delivery-relevant contracts and implementation work. Internal Textus cross-project roadmap and coordination remain here.
 
@@ -118,7 +121,7 @@ Generic repository Phase acceptance remains independent.
 
 Completed app Phase 2/3 and server Phase 1/1.1 remain closed. App Phase 3 Common
 Settings was accepted on 2026-10-02 and retains its separate acceptance owner.
-Server Phase 1.2 remains separately blocked on real Workbench/KnowledgeHub
+Server Phase 1.2 remains separately blocked on real Workbench
 admission contracts. The bounded DisplayService proof uses an existing admitted
 resource or an explicitly development-only fixture; it must not invent
 production Candidate/admission APIs or claim fixture success as production
@@ -188,7 +191,7 @@ After the minimum protocol is stable, connect it through textus-flutter-core. Re
 
 Develop the Workbench sequence independently of the app prototype:
 Producer proposal -> TKW Candidate registration and durable source/proposal lookup -> evidence-aware
-editing/grounding -> human review/approval -> real KnowledgeHub Admission.
+editing/grounding -> human review/approval -> Information Admission.
 Start with TKL and Editing Studio fixtures and reuse Cozy/CNCF contracts.
 CandidateSource identifies input origin/correspondence; RawDataIndex retains
 supporting references, including optional TKL preparation/Run provenance.
@@ -197,12 +200,12 @@ Their minimal representation is owned by TKW; preparation execution stays with T
 | Order | Owning Phase | Closure and validation responsibility |
 | --- | --- | --- |
 | 1 | [TKW Phase 1 — Candidate Formation](../phase/phase-1.md) | Existing items 1-4: runnable component, durable registration/lookup, evidence-aware edit/ground/review/approval and both fixture views; create root build.sbt and pass bootstrap full validation |
-| 2 | [TKW Phase 1.1 — KnowledgeHub Admission](../phase/phase-1.1.md) | Former item 5: actual canonical Information Admission, confirmed outcome and Candidate/Evidence trace; final owner of the repository-complete SBT suite for both Phases |
+| 2 | [TKW Phase 1.1 — Information Admission](../phase/phase-1.1.md) | Former item 5: actual canonical Information Admission, confirmed outcome and Candidate/Evidence trace; final owner of the repository-complete SBT suite for both Phases |
 | 3 | [TKW Phase 2 — Material-backed Candidate Work](../phase/phase-2.md) | Existing Material -> Candidate/source correspondence -> Workbench edit/decision, neutral consumer and Phase-local full validation/review/closure; All four Steps accepted through P2-04 `166f10c5`; full receipt 672 passed; documentation repair/closing review and native local release pending. |
 
 Current handoff (2026-10-28): Phase 1.1's native Session
 `dc5aec0f04843c377ad539f04783861f` completed at local release
-`43205e2db92a3fb70ea618971b5e7a6e2b82a856`. KnowledgeHub's accepted change is
+`43205e2db92a3fb70ea618971b5e7a6e2b82a856`. The accepted change of the then Information owner is
 locally committed at `4fad532f798925c797736a2e7c1bb8cd7ecdeb7f`. Retain both
 closures and their independent review/validation evidence. Editing Studio
 Phase 1.2 is on hold by user direction. The active delivery is
@@ -237,7 +240,7 @@ Historical status (2026-10-27): Phase 1 is closed by local release binding
 `tkw-phase1-final-closure-20261027@1`, retaining all four accepted Steps,
 the current independent full Phase review and successful mandatory bootstrap
 full validation. Phase 1.1 remains planned; it consumes the accepted Candidate
-formation and human approval-target contracts and owns real KnowledgeHub
+formation and human approval-target contracts and owns Information
 Admission and final validation of the serial sequence. Live Material access
 and the Studio App test-server work retain their separate owners. The
 [Phase 1 closure](../phase/phase-1.md#current-closure--2026-10-27) records the
@@ -277,7 +280,7 @@ gates or change their acceptance owners.
 ## Primary acceptance criterion
 
 The initial reference scenario is Knowledge Candidate List/Detail, but its
-production binding is gated by the real Workbench/KnowledgeHub contracts.
+production binding is gated by the real Workbench contracts.
 The first executable DisplayService slice therefore selects an existing
 admitted server resource or a clearly marked development-only resource fixture:
 

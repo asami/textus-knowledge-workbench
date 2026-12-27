@@ -1,5 +1,20 @@
 # Textus Knowledge Workbench
 
+Textus has three stages: Information, Idea and Fact. Textus Knowledge Workbench stands at
+the first. People turn Material into Information Candidates here, review them, and register
+the approved ones as Information.
+
+| Stage | Meaning | Component |
+| --- | --- | --- |
+| Information | Knowledge that a person has confirmed and registered | Textus Knowledge Workbench; CNCF persists it |
+| Idea | The abstraction over Information, BoK terms and Entities, joined in the IdeaSpace | Textus Semantic Integration Engine |
+| Fact | The unit of meaning for rules and generative AI, provided as a FactScene | [Textus Fact Lens](https://github.com/asami/textus-fact-lens) |
+
+The Information stage is implemented. The handover from Information to Ideas, and Textus Fact
+Lens, are planned. See the [architecture](docs/notes/architecture.md).
+
+## Development status
+
 Phase 2 Material-to-Candidate contract and native creation are accepted through
 P2-02 commit `b40de62c19a34d50a45276445e57f42576355e40` (native compile,
 48 tests in five suites including PostgreSQL, and independent review).
@@ -88,7 +103,7 @@ edits. Initial evidence stays unverified and unversioned. See the
 The generated/native implementation and all four Phase 2 Steps are accepted;
 final full validation passed. Closing review, closure recording and local release
 remain workflow-owned. The PostgreSQL specification uses the
-same Testcontainers PostgreSQL 17.11 fixture approach as KnowledgeHub and requires
+Testcontainers PostgreSQL 17.11 fixture approach and requires
 that image to be available locally; it never falls back to SQLite.
 All Candidate operations remain outside MCP publication. STEP-2 is accepted
 under the local acceptance binding in the [execution checklist](docs/phase/phase-1-checklist.md).
@@ -233,7 +248,7 @@ for registration, lookup, generated content-only edit and same-key resend exampl
 
 Phase 1 is closed at `f96057bd85f17b5647c520e2f00e690e14c63363`, retaining
 its proposal registration, human formation/approval and List/Detail/edit/review
-contracts and full-suite/review history. Real KnowledgeHub Admission belongs to
+contracts and full-suite/review history. Information Admission belongs to
 [Phase 1.1](docs/phase/phase-1.1.md), closed at local release
 `43205e2db92a3fb70ea618971b5e7a6e2b82a856`; TKL preparation,
 feedback and live provider adapters remain follow-on work.

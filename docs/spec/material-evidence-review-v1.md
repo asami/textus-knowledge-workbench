@@ -11,7 +11,7 @@ This document does not publish a new TKL Operation.
 TKL owns authoritative logical Material/resource identity, source version or
 snapshot, private storage mapping and the correspondence of its observation to
 an original read. Workbench consumes the owning public result with the same
-caller. KnowledgeHub remains the canonical Information owner. Reuse existing
+caller. Workbench owns canonical Information, which CNCF persists. Reuse existing
 public Operations where sufficient; an additive input/result or new Operation
 must be justified and specified by its owning producer before consumer use.
 
@@ -166,13 +166,13 @@ a concurrent edit. It performs no write solely to guard a no-op.
 
 ## Canonical trace boundary
 
-Existing Hub Admission schema remains unchanged. It receives `candidateId`, the
+Existing Information Admission schema remains unchanged. It receives `candidateId`, the
 approved `candidateRevision` and the exact approved target/evidence references.
 The extra Entity `materialEvidence` binding and full per-resource application
-history are **not copied into KnowledgeHub**. Full resource correspondence is
-jointly traced by the native Candidate identity, its retained history and the Hub
-record's approved target/ID/revision; a self-contained Hub resource mapping is not
-claimed. P3-04 must verify that joint native/Hub trace after restart.
+history are **not copied into Information**. Full resource correspondence is
+jointly traced by the native Candidate identity, its retained history and the Information
+record's approved target/ID/revision; a self-contained resource mapping in Information is not
+claimed. P3-04 must verify that joint Candidate/Information trace after restart.
 
 Executable specifications: `MaterialEvidenceWorkSpec`, affected
 `MaterialCandidateWorkSpec`, `ComponentFactorySpec` and `CandidateAdmissionSpec`.
@@ -186,7 +186,7 @@ acceptance. Browser delivery remains P3-03 and connected acceptance P3-04.
   absent/changed-version behavior and compatible existing metadata/original reads.
 - Consumer native and actual served-browser evidence preserves explicit intent,
   observed revision, human target edits, safe source handling and unknown outcomes.
-- One existing real Material reaches confirmed real KnowledgeHub Information
+- One existing real Material reaches confirmed canonical Information
   through explicit Review/Approve, retaining complete original equality and
   real PostgreSQL restart/source/history correspondence. Controlled fixtures,
   neutral consumer and admitted service-caller facts remain separately identified.
@@ -241,8 +241,8 @@ explicitly selected real-source acceptance. A neutral technical-observation
 consumer speaks only logical Material, Candidate and Information Operations.
 It retains the first ordered selection, human target, exact opaque source
 revision, native application history and attributed decisions through actual
-PostgreSQL restart. The actual KnowledgeHub CAR persists and reopens the exact
-approved Information target and canonical ID/revision. Its approved Candidate
+PostgreSQL restart. The Workbench's canonical Information persists and reopens the exact
+approved target and canonical ID/revision. Its approved Candidate
 ID/revision joins to the detailed native resource correspondence; the extra
 `materialEvidence` Entity field is not copied into Information.
 

@@ -18,11 +18,12 @@ WB-EAI-01..03 ledger remains OPEN and starts no Session.
 
 Updated: 2026-10-28
 
-## Studio Knowledge formation contribution — 2026-10-29
+## Information Idea creation for Studio — 2026-10-29, revised 2026-12-27
 
 [Bounded shared-work/review plan](studio-knowledge-formation-review-plan.md)
-supports Studio Phase 4 and KnowledgeHub Phase 6. Hub owns semantic proposals
-and formation; Workbench supplies common work and explicit decisions. This is
+supports Studio Phase 4. CNCF creates and manages Information Ideas, earlier called
+Knowledge; Workbench supplies common work and explicit decisions, and drives the
+creation. This is
 planned work and not the proposed AI Candidate-drafting Phase 4. Earlier Studio
 Phase 1.2 hold statements below are historical: its completed consumer branch
 is the baseline recorded in the new Studio plan.

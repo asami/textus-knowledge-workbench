@@ -11,7 +11,7 @@ Strategy: [Knowledge Application Integration](../strategy/knowledge-application-
 TKW owns the integration strategy and coordination across Editing Studio,
 CNCF/Cozy and Flutter dependencies. As the [Workbench architecture](architecture.md)
 defines, TKW also owns Information Candidate lifecycle, editing/review and
-explicit admission to KnowledgeHub. It is therefore a future participant in
+explicit Information Admission. It is therefore a future participant in
 context-bearing business flows, alongside its current coordination role.
 
 CNCF owns generic protocol/runtime machinery. TKW contributes cross-project

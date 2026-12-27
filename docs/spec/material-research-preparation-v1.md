@@ -117,7 +117,7 @@ The native selected checks are `compile`,
 and `test`. Authorship executes none of them. Actual report-414 page-3 apparatus
 observations require an authorized admitted runtime and remain separate evidence.
 Provider feasibility, Textus AI interpretation, research proposal lifecycle and
-KnowledgeHub admission retain their owning follow-up boundaries.
+Information Admission retain their owning follow-up boundaries.
 
 The upstream accepted source is Lake commit
 `68c9ac4ac3e9f145f06f042fecbc502c08ec4986`, contract

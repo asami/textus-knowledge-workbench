@@ -73,7 +73,7 @@ references and TKL structured failures through to the editor. The initial
 result passes the admitted original bytes without another byte store.
 
 The original route requires neither OpenClaw nor completion of STEP-3/4 or
-KnowledgeHub admission. A second domain-neutral consumer fixture must use the
+Information Admission. A second domain-neutral consumer fixture must use the
 same selectors without ISBN, Book fields, Studio Entity IDs or Google IDs.
 
 OAuth management stays with the TKL/CNCF owning component. A Studio consent

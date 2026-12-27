@@ -10,6 +10,11 @@ and provider-neutral proposal registration with durable source-key lookup and
 sequential resend preserving current edits. Follow the [user guide](user-guide.md) for build, instance setup and
 complete CLI examples.
 
+Information is the first of three stages: Information, Idea and Fact. The Workbench manages
+Candidates and registers Information that a person has approved. It makes no Ideas or Facts.
+Making Ideas from Information, and Facts provided by Textus Fact Lens, are planned and are
+not part of this version.
+
 ## Workbook preview
 
 `MaterialWork.previewWorkbook` is an authenticated query for the exact opaque
@@ -290,7 +295,7 @@ MCP publication; the factory creates only the primary participant.
 Phase 1 remains in progress. STEP-2 owns proposal registration/lookup/resend;
 STEP-3 owns evidence-aware formation and explicit human decisions. STEP-4 adds
 the Workbench List/Detail/edit/review application described below. Acceptance
-and final Phase validation remain recorded by the execution checklist. Real KnowledgeHub Admission belongs to Phase
+and final Phase validation remain recorded by the execution checklist. Information Admission belongs to Phase
 1.1. TKL preparation, feedback and live provider adapters are follow-on work.
 
 ## Candidate formation and human decisions
@@ -313,8 +318,8 @@ requires an unchanged Reviewing target. Hold may resume Review. Reject requires
 explicit Edit before renewed Review. Changes invalidate approval; restoring old
 text does not restore an old approval. An identical ordinary edit writes nothing.
 Complete decision history and exact targets persist across normal runtime restart.
-These operations do not retrieve evidence from a provider, grant KnowledgeHub
-Admission or claim actual provider availability from supplied reference metadata.
+These operations do not retrieve evidence from a provider, perform
+Information Admission or claim actual provider availability from supplied reference metadata.
 
 See the repository specification `docs/spec/candidate-formation-and-review.md`
 for the complete transition table and representation boundaries.
@@ -400,7 +405,7 @@ debug diagnostics and credentials are not copied into the page.
 
 ## Saved Information semantic formation
 
-The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
+The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge, the earlier name of an Information Idea. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
 
 ## Structured Candidate target
 

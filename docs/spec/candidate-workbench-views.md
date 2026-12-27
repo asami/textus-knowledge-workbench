@@ -153,5 +153,5 @@ exercise actual served assets and the human workflow without external providers.
 
 Historical STEP-4 focused validation and independent review were separate from
 Phase 1's final validation/review/release. Phase 1 and Phase 1.1 are now closed;
-actual KnowledgeHub Admission remains the accepted Phase 1.1 contract. Historical unmanaged databases
+Information Admission remains the accepted Phase 1.1 contract. Historical unmanaged databases
 still require an explicit migration decision; no automatic migration is added.

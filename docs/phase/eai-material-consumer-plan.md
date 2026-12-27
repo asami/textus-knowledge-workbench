@@ -17,7 +17,7 @@ and its pending changes retain their scope and priority.
 identity, admission, journal and logical provenance. EAI owns mail/storage and
 transfer mechanics; CNCF owns isolated execution. Workbench neither calls Drive
 directly nor operates EAI upload sessions, credentials, scanners or cleanup.
-KnowledgeHub owns canonical Information admission; human review stays explicit.
+Workbench owns canonical Information admission; human review stays explicit.
 
 ## Delivery order
 
@@ -79,10 +79,10 @@ Name necessary generic model/API extensions before implementation; no arbitrary
 string packing, inferred authorship or replacement of raw TKL Material.
 
 BMFT-05/06 reuse real TKL versioned source evidence, Candidate editing and explicit
-Review/Approve, then existing Hub admission/getInformation. Preserve original
+Review/Approve, then existing Information admission/getInformation. Preserve original
 selection/source after reopen, invalidate decisions after edits under existing
 rules, distinguish retry from deliberate new interpretation, and do not blindly
-resend unknown admissions. TKL identity/version and Hub canonical ownership remain.
+resend unknown admissions. TKL identity/version and Workbench ownership of canonical Information remain.
 
 BMFT-07 verifies representative Japanese and translated English rows with Studio
 Web, persisted Information and both source locators. Mail ingestion and row parsing

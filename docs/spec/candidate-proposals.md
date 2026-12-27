@@ -141,7 +141,7 @@ Subsystem/user/store ownership and empty MCP publication policy remain intact.
 Step 3 owns human-facing evidence-aware edit/ground/review/approve/hold/reject,
 native revision policy and approval-target invalidation. Step 4 owns
 List/Detail/edit/review views and provider retrieval. [Phase 1.1](../phase/phase-1.1.md)
-owns actual KnowledgeHub Admission. Live provider integrations, TKL feedback
+owns Information Admission. Live provider integrations, TKL feedback
 and existing-candidate preparation retain their follow-on owners. Concurrent
 receipt uniqueness, payload conflict/canonicalization/hashes, independent
 receipt state, key retirement and a general recovery engine are excluded.

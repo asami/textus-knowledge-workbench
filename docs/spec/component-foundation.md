@@ -236,22 +236,22 @@ responsibilities do not require separate Aggregates or tables. The later lookup
 uses `producerRef + proposalId`; sequential resend returns the existing Candidate
 without overwriting human edits. Human decision and the reviewed content/evidence
 target must be recorded; target changes require renewed review/approval. Reuse
-CNCF revision/concurrency and canonical CNCF/KnowledgeHub types where semantics match.
+CNCF revision/concurrency and canonical CNCF types where semantics match.
 
 TKW owns Candidate lifecycle and human work. TKL owns evidence federation,
 preparation, KnowledgeProcessingContext, ProcessingRun and PreparedMaterial;
 TKW retains external references without copying raw bodies or execution history.
 Editing Studio owns editorial interaction and domain views. Mobile Capture
-Confirm authorizes transfer only. KnowledgeHub owns canonical Information;
-KnowledgeProjection maps it to downstream RDF/Open Knowledge. AI cannot perform
+Confirm authorizes transfer only. TKW owns canonical Information, which CNCF persists;
+RDF/Open Knowledge is a downstream projection. AI cannot perform
 final Information Admission.
 
 The accepted foundation closes STEP-1 only. Proposal registration, restart
 lookup and sequential resend are accepted by the separate
 [STEP-2 contract and binding](candidate-proposals.md). Evidence-aware formation, lifecycle
 transitions/approval invalidation and available List/Detail/edit/review contracts
-remain subsequent Phase 1 work. [Phase 1.1](../phase/phase-1.1.md) owns real
-KnowledgeHub Admission, its outcome/failure semantics and Candidate/Evidence
+remain subsequent Phase 1 work. [Phase 1.1](../phase/phase-1.1.md) owns
+Information Admission, its outcome/failure semantics and Candidate/Evidence
 trace. Existing-Candidate preparation remains a correlated request/result
 follow-on flow; full DTOs, execution, TKL feedback and live provider integration
 are excluded. No hashes, separate receipt/versioning framework, recovery engine

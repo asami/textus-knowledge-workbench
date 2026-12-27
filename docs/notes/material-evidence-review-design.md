@@ -11,7 +11,7 @@ byteLength. The public projection does not carry revision, snapshot or retrieval
 attestation. Workbench Phase2 therefore creates unverified Material evidence.
 The current Candidate gate requires every evidence reference to declare available
 retrieval and a nonblank revision or snapshot; there is no optional-reference
-flag in ProposalReference. KnowledgeHub already admits an explicitly approved
+flag in ProposalReference. Information Admission already accepts an explicitly approved
 exact target and confirms its persisted canonical identity.
 
 CNCF FileStoreMetadata has optional version. GoogleDriveFileStore requests and
@@ -73,12 +73,12 @@ replay, provider fallback, main integration or external publication is implied.
 ## Connected acceptance design — P3-04
 
 The selected connected executable specification composes the existing public
-Workbench commands, the actual Hub CAR and real PostgreSQL Candidate storage.
+Workbench commands, the canonical Information of Workbench and real PostgreSQL Candidate storage.
 Its neutral consumer has no Book, Studio or physical Drive vocabulary. A fresh
 runtime must restore the same first selection, human target, source version,
 native binding/applications, decisions and canonical Information outcome. Full
 resource correspondence remains native and is joined by the canonical record's
-approved Candidate ID/revision; the Hub schema is unchanged.
+approved Candidate ID/revision; the Information schema is unchanged.
 
 The existing real-original comparison is reused for one explicit read-only case.
 The TKL package reader alone receives its owning physical configuration and
@@ -146,10 +146,10 @@ or new exclusion protocol. No extra guard write, hash-based management or side s
 is introduced.
 
 A producer-issued opaque identity distinguishes backing incarnation; it is not a
-source version. Source versions/observation limits remain TKL-owned. Existing Hub
+source version. Source versions/observation limits remain TKL-owned. Existing Information
 Admission carries exact approved references plus Candidate ID/revision; native
 binding/application history supplies detailed resource correspondence jointly.
-Extra Entity provenance is not copied into Hub. A self-contained Hub mapping
+Extra Entity provenance is not copied into Information. A self-contained mapping
 would require separately admitted scope; P3-04 verifies the joint trace instead.
 
 Authored consumer executable coverage includes public caller/selection dispatch,

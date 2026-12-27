@@ -4,6 +4,9 @@ This guide runs starter and proposal Candidate operations for
 `org.simplemodeling.textus.KnowledgeWorkbench` version `0.1.0`.
 The [reference manual](index.md) explains results, security and scope.
 
+The Workbench is where a person confirms Information, the first of the stages Information,
+Idea and Fact. The later stages belong to other components and are not needed for this guide.
+
 ## Prepare the repository
 
 Use Java compatible with the Scala/SBT toolchain, SBT `1.9.7`, Cozy
@@ -299,7 +302,7 @@ STEP-3 human Candidate work is accepted under local binding
 `tkw-step3-acceptance-20261027-01@1`. STEP-4 views are accepted under
 `tkw-step4-acceptance-20261027-01@1`. Phase 1 retains comprehensive
 Phase review and its final successful bootstrap full SBT suite/closure/release.
-Actual KnowledgeHub Admission belongs to Phase 1.1.
+Information Admission belongs to Phase 1.1.
 
 ## Human Candidate work
 
@@ -544,7 +547,7 @@ before discarding edits. Tokens are not saved with work or errors.
 
 ## Saved Information semantic formation
 
-The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
+The `SemanticWork` service exposes `openSemanticWork`, `getSemanticWork`, `correctSemanticWork`, `decideSemanticWork`, `formSemanticWork`, `confirmSemanticFormation`. Open saved Information, correct the complete semantic target, explicitly review and approve, then form Knowledge, the earlier name of an Information Idea. Admission approval is separate. Changing a target invalidates its semantic approval. Reopen uncertain formation and confirm the retained result identity; never blindly resubmit creation. Original access remains Workbench MaterialWork / KnowledgeLake. The Workbench stores the approved semantic target and its formed Knowledge identity together with the attribution and native revisions.
 
 ## Structured Candidate work
 
