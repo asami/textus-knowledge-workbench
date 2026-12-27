@@ -15,7 +15,8 @@ connects both ends of the stages Information, Idea and Fact: Information confirm
 Workbench, and Facts provided by `textus-fact-lens`.
 
 This is a bounded workstream without a Phase number. It reuses accepted contracts
-and does not reopen Phases 1, 1.1, 2 or 3. It adds no Idea, Fact or rule model, no
+and does not reopen Phases 1, 1.1, 2 or 3. CNCF creates and manages Information Ideas, and the
+Workbench drives the creation. The work adds no Idea, Fact or rule model here, no
 MCP operation and no call to SIE. The Commons delivery plan, the EAI Material
 consumer plan and the Studio hold keep their scope and priority. No number is
 taken, because "Phase 4" is used in existing plans for a separate proposal on
@@ -26,6 +27,7 @@ drafting Candidates with AI.
 | ID | Delivery | Waits for | Status |
 | --- | --- | --- | --- |
 | TKW-IDEA-01 | Agree with CNCF how it makes an Idea from the `Information` Entity that admission creates, using CD-WB-01 of the delivery plan instead of a second inventory | CNCF P114-11 | OPEN |
+| TKW-IDEA-05 | Drive the creation of an Information Idea by calling the CNCF function from `SemanticFormationWork`, replace the assembly in `KnowledgeFormation`, and rename Knowledge to Idea | TKW-IDEA-01, the creation function in CNCF, and agreement with Studio as a consumer | OPEN |
 | TKW-IDEA-02 | Specify a reference to a derived Fact as evidence, and the mark that a value came from a derivation | `textus-fact-lens` P1-A | OPEN |
 | TKW-IDEA-03 | Specify how immutable Information is revised or withdrawn, and verify that a revision and a withdrawal made through the Workbench raise the CNCF change Event | TKW-IDEA-01, CNCF P114-13 | OPEN |
 | TKW-IDEA-04 | Verify the cycle: AI conclusion, Candidate, human approval, Information, Idea | TKW-IDEA-01 to 03 | OPEN |
@@ -34,6 +36,10 @@ drafting Candidates with AI.
 
 - [ ] TKW-IDEA-01: CNCF makes an Idea from admitted Information without a second
   Information model. The architecture note agrees with the admission specification.
+- [ ] TKW-IDEA-05: Without approval of the current meaning, the Workbench does not ask for
+  an Idea based on it. An uncertain result is confirmed by reading and never created twice.
+  The Workbench keeps no store of its own for Ideas. Existing results remain readable or
+  their handling is decided.
 - [ ] TKW-IDEA-02: Evidence that is a derived Fact keeps its versions and origin.
   Missing premises block approval in the same way as missing evidence.
 - [ ] TKW-IDEA-03: Each change leads to one Event. The Workbench sends nothing to

@@ -17,7 +17,7 @@ considered for it.
 | --- | --- | --- |
 | Approve rule versions in the Workbench | Its approval history could be reused | Withdrawn. The owner sees the Workbench as handling Information. Rules are managed by the Component that defines them in CML |
 | Publish MCP for reasoning input from the Workbench | It is close to applications | Not adopted. A FactScene depends on the user context and is provided by the separate `textus-fact-lens` |
-| Make Ideas for Information in the Workbench | It knows when Information is approved | Not adopted. CNCF stores Information and makes its Ideas, so every route to registered Information is covered |
+| Make Ideas for Information in the Workbench | It knows when Information is approved, and version 0.1.0 already assembles them under the name Knowledge | Divided on 2026-12-27. CNCF provides the creation and manages the Ideas, so every route to registered Information can use it. The Workbench drives the creation, because the person who approves the meaning works there |
 | Register AI conclusions as Facts | It would shorten the cycle | Not adopted. An unconfirmed conclusion could become a premise of a rule. It enters as a Candidate, and a person decides |
 
 ## Consequences

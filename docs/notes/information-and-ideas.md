@@ -30,8 +30,11 @@ Decided:
   Entities is not part of it.
 - Lake manages Material, and the Workbench manages Candidates. Neither is an
   Idea. Only registered Information becomes one.
-- CNCF stores Information and makes its Ideas. The Workbench does not make Ideas
-  and does not call SIE.
+- CNCF stores Information. It also provides the function that creates Information Ideas,
+  and manages them. What was called Knowledge formed from Information is an Information
+  Idea.
+- The Workbench drives this creation: a person reviews and approves the meaning, and the
+  Workbench calls CNCF. It neither assembles nor stores Ideas, and does not call SIE.
 - Facts are a stage above Ideas. `textus-fact-lens` makes them, and the Workbench
   neither makes nor stores them.
 - A conclusion of generative AI is unconfirmed AI explicit knowledge, not a
@@ -53,6 +56,7 @@ From reading the source of version 0.1.1 at `41056be`; nothing was run.
 | Accept a proposal from AI without treating it as approved | `registerProposal` creates a Candidate; registration is never a human decision |
 | Keep the original | `originalProposal` retains the first JSON |
 | Point to grounds | `evidenceRefs` with free `id` and `kind`, optional revision, snapshot and retrieval state |
+| Review a meaning and form a result | `SemanticFormationWork` retains corrections, decisions and the reserved result identity. `KnowledgeFormation` proposes and validates a meaning, assembles the result and stores it with the CNCF `KnowledgeMaterializationRepository` in the Workbench datastore |
 | Stop approval without grounds | Review needs every evidence reference to be available, with a revision or snapshot |
 
 ## What may be missing
@@ -69,7 +73,10 @@ From reading the source of version 0.1.1 at `41056be`; nothing was run.
    SIE. CNCF raises the Event, because it stores Information. An `Information` Entity is
    immutable after admission, and no operation to revise or withdraw it was found. The
    form of a revision is open.
-4. **From the Entity to an Idea.** The existing conversion in CNCF starts from the
+4. **Assembly in CNCF.** The assembly in `KnowledgeFormation` moves to CNCF, and the
+   names change from Knowledge to Idea. The code changes only after CNCF provides the
+   function. Where proposing and validating a meaning belong is open.
+5. **From the Entity to an Idea.** The existing conversion in CNCF starts from the
    Information model of CNCF, while the Workbench has its own Entity type. How CNCF
    recognizes this Entity as Information is open.
 
@@ -82,10 +89,9 @@ These are recorded, not changed.
   [admission specification](../spec/candidate-information-admission.md) keep it in the
   Workbench, which agrees with the decision and with the
   [2026-11-15 delivery plan](../phase/commons-demo-delivery-plan.md).
-- The [semantic formation contribution](../phase/studio-knowledge-formation-review-plan.md),
-  `SemanticFormationWork` and the `KnowledgeFormation` service review and form a semantic
-  target beyond Information. Whether this stays in the Workbench is open, given the decision that
-  it handles Information operations.
+- The `KnowledgeFormation` service assembles the result inside the Workbench, while the
+  decision gives this to CNCF. `SemanticFormationWork` stays as the record of the human
+  work.
 
 ## Open questions
 
@@ -93,5 +99,6 @@ These are recorded, not changed.
 | --- | --- |
 | Form of a reference to a derived Fact, and the mark for a derived origin | The Workbench plan, with `textus-fact-lens` Phase 1 |
 | How CNCF makes an Idea from the `Information` Entity, and the form of a revision or withdrawal | CNCF P114-11 and P114-13, with the Workbench plan |
-| Future of semantic formation work | The owner |
+| When an Information Idea is created: at registration, at the approval of its meaning, or at both | The owner |
+| Where proposing and validating a meaning belong | CNCF P114-11, with the Workbench plan |
 | The Information that `textus-knowledge-editor` manages for books, which could give one book two sources | The owners of both components |
