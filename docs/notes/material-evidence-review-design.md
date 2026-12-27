@@ -11,7 +11,7 @@ byteLength. The public projection does not carry revision, snapshot or retrieval
 attestation. Workbench Phase2 therefore creates unverified Material evidence.
 The current Candidate gate requires every evidence reference to declare available
 retrieval and a nonblank revision or snapshot; there is no optional-reference
-flag in ProposalReference. KnowledgeHub already admits an explicitly approved
+flag in ProposalReference. Information Admission already accepts an explicitly approved
 exact target and confirms its persisted canonical identity.
 
 CNCF FileStoreMetadata has optional version. GoogleDriveFileStore requests and

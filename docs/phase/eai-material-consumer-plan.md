@@ -17,7 +17,7 @@ and its pending changes retain their scope and priority.
 identity, admission, journal and logical provenance. EAI owns mail/storage and
 transfer mechanics; CNCF owns isolated execution. Workbench neither calls Drive
 directly nor operates EAI upload sessions, credentials, scanners or cleanup.
-KnowledgeHub owns canonical Information admission; human review stays explicit.
+Workbench owns canonical Information admission; human review stays explicit.
 
 ## Delivery order
 

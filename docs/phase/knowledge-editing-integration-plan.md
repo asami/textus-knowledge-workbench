@@ -3,7 +3,7 @@
 ## Current delivery — TKW Phase 3 (2026-10-28)
 
 [Phase 3](phase-3.md) continues accepted Material-backed Candidate work with genuine
-TKL source-version evidence, explicit Review/Approve and confirmed KnowledgeHub
+TKL source-version evidence, explicit Review/Approve and confirmed canonical
 Information. Session `963ef583fb3d4acdc16123c1d3032d13` issued P3-01. The
 [Phase 3 checklist](phase-3-checklist.md) owns progress; its items are not yet accepted.
 
@@ -41,8 +41,8 @@ closure/local release. This coordination plan starts no execution and does not
 close K04's actual Studio integration criterion.
 
 Accepted Material reference/registration work remains input from closed Studio
-Phase 3. TKW Phase 1/1.1 native closures and KnowledgeHub's accepted local
-commit are retained by the new plan. The original OPEN table/checklist below
+Phase 3. TKW Phase 1/1.1 native closures and the accepted local commit of the then Information owner
+are retained by the new plan. The original OPEN table/checklist below
 is the retained 2026-10-21 planning snapshot, not a claim that the accepted
 reference route must be implemented again. Reconcile individual items against
 their exact evidence using the current disposition below; the historical
@@ -64,7 +64,7 @@ Preserve accepted Phase 1 STEP-1/2. STEP-3/4 continue delivering common Candidat
 editing/review and reusable views. This named integration workstream owns live
 Material reference access, previously deferred from the fixture-based Phase 1;
 it does not silently add live-provider acceptance to those accepted Steps.
-Phase 1.1 still owns real KnowledgeHub admission and its aggregate validation.
+Phase 1.1 still owns Information Admission and its aggregate validation.
 
 | ID | Connected delivery | Status |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Phase 1.1 still owns real KnowledgeHub admission and its aggregate validation.
 - [ ] A second consumer fixture demonstrates the contract has no mandatory
   Book/ISBN-specific or Studio-only parameters.
 - [ ] Candidate edit/review acceptance references Phase 1's actual delivery;
-  KnowledgeHub admission remains Phase 1.1, not simulated success in this route.
+  Information Admission remains Phase 1.1, not simulated success in this route.
 - [ ] Focused executable specifications and integrated independent review
   cover the connected boundary. Reuse existing accepted evidence where relevant;
   preserve applicable release checks without repeating full suites per helper.

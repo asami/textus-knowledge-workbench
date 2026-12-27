@@ -17,11 +17,11 @@ Domain applications use Workbench for work-oriented operations: find/select
 supporting Material, inspect its metadata/originals in a work context, create
 and update a Candidate, inspect evidence, request review and record human
 decisions. Workbench owns Candidate identity, associations to evidence,
-work/review state and requests for KnowledgeHub admission. Editor-local drafts
+work/review state and Information Admission. Editor-local drafts
 and presentation state are allowed; they are not another canonical Candidate
 or approval store. Applications retain domain-specific semantics and UI.
 
-Existing Information editing must use the owning KnowledgeHub update contract;
+Existing Information editing must use the Workbench's own Information contract, which has no update operation yet;
 do not invent a second Information store or assume Candidate admission also
 updates an existing Information. Bind that capability when its use case is
 implemented, without blocking the first Material reference route.
@@ -41,7 +41,7 @@ paths, maintain a shadow Lake registry or invoke TKL private provider classes.
 ```text
 Domain editor -> Workbench work operation -> TKL Material operation -> storage
                          |
-                         +-> Candidate/review -> KnowledgeHub admission
+                         +-> Candidate/review -> Information Admission
 ```
 
 The normal editor route is through Workbench. This is not a generic proxy that

@@ -11,7 +11,7 @@ owns correspondence validation and its existing Candidate lifecycle. Lake owns
 original authorization, observation, preparation, processing and readiness.
 
 This contract adds no source store, provider driver, credentials, processor grant,
-review decision or KnowledgeHub Information admission. Existing Book/scalar,
+review decision or Information Admission. Existing Book/scalar,
 proposal and preparation operations retain their ABI and behavior.
 
 ## Public request and host admission

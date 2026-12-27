@@ -1,7 +1,7 @@
 # Candidate formation and human decisions
 
 Owner: Phase 1 / STEP-3. Additive to [proposal registration](candidate-proposals.md).
-Material references remain TKL-owned; KnowledgeHub Admission belongs to Phase 1.1.
+Material references remain TKL-owned; Information Admission belongs to Phase 1.1.
 
 ## Public operations
 
@@ -24,7 +24,7 @@ explicit edit supplies content and evidence. A decision needs that target.
 grounding references and mapping references as one target. Evidence is nonempty.
 Source/proposal identity, first original JSON, preparation/material/run/context
 provenance remain retained. Grounding and mapping are explicit references to
-existing semantic context; this Step performs no inferred KnowledgeHub operation,
+existing semantic context; this Step performs no inferred Information operation,
 remote retrieval or AI approval. Omitted context clears context; reference arrays
 are complete replacement values, not patches.
 
