@@ -341,8 +341,8 @@ The [Workbench Phase index](../phase/README.md) lists planned implementation and
 
 ### Phase 4 reservation
 
-The earlier AI-assisted Candidate drafting proposal reserves Phase 4. The
-proposal remains a development candidate until its scope and acceptance are
+The earlier AI-assisted Candidate drafting proposal reserves [Phase 4](../phase/phase-4.md).
+The proposal remains a development candidate until its scope and acceptance are
 defined. Phase 8 uses the existing Candidate route to qualify an application
 submitting an AI conclusion, with explicit human approval.
 
