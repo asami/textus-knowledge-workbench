@@ -22,7 +22,7 @@ chronological decisions. Phase planning does not start execution.
 | [Phase 5](phase-5.md) | Existing-Material Candidate work for BMFT. | Planned. The existing-Material demo can precede live ingest acceptance. | [Checklist](phase-5-checklist.md) |
 | [Phase 6](phase-6.md) | Shared Candidate and Information lifecycle for Commons. | Planned. Owns CD-WB-01 through CD-WB-04. | [Checklist](phase-6-checklist.md) |
 | [Phase 7](phase-7.md) | EAI-ingested mail and mobile Material consumer acceptance. | Planned. Depends on actual TKL producer delivery. | [Checklist](phase-7-checklist.md) |
-| [Phase 8](phase-8.md) | Information Route to Ideas. | Planned. Owns TKW-IDEA-01 through TKW-IDEA-05. | [Checklist](phase-8-checklist.md) |
+| [Phase 8](phase-8.md) | Information Route to Ideas. | Planned. P8-01 can begin before Scala 3.9 migration. Integration follows compatible upstream delivery. | [Checklist](phase-8-checklist.md) |
 | [Phase 9](phase-9.md) | Studio consumer acceptance for Information Ideas. | Planned, held pending the Studio decision and relevant Phase 8 outputs. | [Checklist](phase-9-checklist.md) |
 
 Phase 2 follows accepted TKW Phase 1/1.1 and owns the TKW-K03/neutral-consumer

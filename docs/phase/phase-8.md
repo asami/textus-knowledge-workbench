@@ -14,6 +14,17 @@ Connect registered Workbench Information to the CNCF function that makes and man
 
 Use the [architecture note](../notes/information-and-ideas.md) for decisions and proposals. Before a meaning is approved, an Idea can contain only registered Information content. Whether to create the initial Idea at registration and create a new version on meaning approval remains a contract decision. The Phase adds no Workbench Idea store, Fact or rule model, MCP operation, or direct Idea handover from Workbench to SIE.
 
+## Entry and sequencing
+
+Begin P8-01 on the current Workbench baseline (Scala 3.3.8, CNCF 0.5.9).
+Reuse the existing inventory to prepare the Workbench input and creation-point
+proposal. P8-01 is complete when the CNCF contract under P114-11.h is agreed.
+
+For implementation, check the compiler and runtime compatibility of the
+delivered CNCF, SIE and Fact Lens dependencies required by each Step. A Step
+can use the current Workbench baseline when those dependencies support it.
+Schedule a Step that requires Scala 3.9 after the Workbench migration.
+
 ## Steps
 
 | Step | Mapped item | Delivery and dependencies |

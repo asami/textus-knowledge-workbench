@@ -4,6 +4,11 @@ status=planned
 owner=textus-knowledge-workbench
 phase=phase-8.md
 
+## Entry
+
+- [ ] Reuse the CD-WB-01 inventory and prepare the Workbench input and creation-point proposal for P8-01 on the current baseline.
+- [ ] Before each integration Step, record its delivered dependency versions and supported compiler/runtime combination. If it requires Scala 3.9, confirm the Workbench migration before starting that Step.
+
 ## Steps
 
 - [ ] TKW-IDEA-01 (P8-01): Agree how CNCF takes registered Workbench Information without a second Information model, and when the function is called. Record the input, approval distinction, and creation triggers in the owning contracts.
