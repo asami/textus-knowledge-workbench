@@ -403,11 +403,11 @@ final class MaterialCandidateWorkSpec extends AnyWordSpec with Matchers with Giv
     val descriptor = root.resolve("assembly.yaml")
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
     Files.writeString(descriptor, s"""subsystem: material-candidate-postgres-spec
-version: 0.1.1
+version: 1.0.0
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.1
+    version: 1.0.0
 subsystemCapabilities:
   providers:
     - name: workbench-runtime-facilities

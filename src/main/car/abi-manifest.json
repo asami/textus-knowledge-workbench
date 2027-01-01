@@ -3,7 +3,7 @@
   "component": {
     "namespace": "org.simplemodeling.textus",
     "id": "KnowledgeWorkbench",
-    "version": "0.1.1"
+    "version": "1.0.0"
   },
   "abi": {
     "version": 1,
@@ -3605,6 +3605,114 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "KnowledgeItemTitle",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeItemContent",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeItemContext",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeItemSource",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeItemRdfLinks",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeItemAuthor",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeEvaluationState",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeDecisionState",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "KnowledgeFeedbackState",
+          "kind": "datatype",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "multiplicity": "1",
+              "required": true
+            }
+          ]
         }
       ],
       "entities": [
@@ -3785,25 +3893,25 @@
             },
             {
               "name": "title",
-              "type": "string",
+              "type": "KnowledgeItemTitle",
               "multiplicity": "1",
               "required": true
             },
             {
               "name": "content",
-              "type": "string",
+              "type": "KnowledgeItemContent",
               "multiplicity": "1",
               "required": true
             },
             {
               "name": "context",
-              "type": "string",
+              "type": "KnowledgeItemContext",
               "multiplicity": "?",
               "required": false
             },
             {
               "name": "source",
-              "type": "string",
+              "type": "KnowledgeItemSource",
               "multiplicity": "?",
               "required": false
             },
@@ -3821,31 +3929,31 @@
             },
             {
               "name": "rdfLinks",
-              "type": "string",
+              "type": "KnowledgeItemRdfLinks",
               "multiplicity": "?",
               "required": false
             },
             {
               "name": "author",
-              "type": "string",
+              "type": "KnowledgeItemAuthor",
               "multiplicity": "?",
               "required": false
             },
             {
               "name": "evaluationState",
-              "type": "string",
+              "type": "KnowledgeEvaluationState",
               "multiplicity": "?",
               "required": false
             },
             {
               "name": "decisionState",
-              "type": "string",
+              "type": "KnowledgeDecisionState",
               "multiplicity": "?",
               "required": false
             },
             {
               "name": "feedbackState",
-              "type": "string",
+              "type": "KnowledgeFeedbackState",
               "multiplicity": "?",
               "required": false
             }
@@ -3892,7 +4000,7 @@
       {
         "namespace": "org.simplemodeling.textus",
         "id": "KnowledgeLake",
-        "abiRange": "[0.1.1,0.2.0)"
+        "abiRange": "[1.0.0,2.0.0)"
       }
     ]
   }

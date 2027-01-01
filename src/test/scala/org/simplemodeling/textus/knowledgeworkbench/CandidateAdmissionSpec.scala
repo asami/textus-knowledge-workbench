@@ -57,30 +57,38 @@ final class CandidateAdmissionSpec extends AnyWordSpec with Matchers with GivenW
       } finally reader.close()
     }
 
-    "ingest, search and evaluate an ordinary KnowledgeItem in native storage" in {
+    "preserve KnowledgeItem text when creating, updating and reopening native storage" in {
+      Given("new authored text that includes whitespace and JSON-shaped content")
+      val content = "  地域の歴史\n{\"literal\":true}  "
+      val feedback = "\"verified\""
       val root = _root()
       val writer = _handle(root)
       val id = try {
         val subsystem = writer.subsystem
+        When("the item is ingested and evaluated")
         val ingested = _success(workbenchvalue.IngestKnowledgeResult.createC(_record(_success(_service_call(
-          subsystem, "Knowledge", "ingestKnowledge", "title" -> "地域資料", "content" -> "地域の歴史",
-          "context" -> "community:test", "source" -> "catalog:test")))))
+          subsystem, "Knowledge", "ingestKnowledge", "title" -> "地域資料", "content" -> content,
+          "context" -> "community:test", "source" -> "catalog:test", "rdfLinks" -> "", "author" -> "地域の著者")))))
         val id = ingested.item.id.print
         val evaluated = _success(workbenchvalue.EvaluateKnowledgeResult.createC(_record(_success(_service_call(
           subsystem, "Knowledge", "evaluateKnowledge", "id" -> id, "trust" -> 0.75, "swfScore" -> 0.85,
-          "decision" -> "selected", "feedback" -> "verified")))))
+          "decision" -> "selected", "feedback" -> feedback)))))
         evaluated.item.swfScore shouldBe Some(0.85)
-        evaluated.item.title shouldBe "地域資料"
+        evaluated.item.title.value shouldBe "地域資料"
         id
       } finally writer.close()
 
+      Then("the original text is searchable and unchanged after the SQLite database is reopened")
       val reader = _handle(root)
       try {
         val result = _success(workbenchvalue.SearchKnowledgeResult.createC(_record(_success(_service_call(
           reader.subsystem, "Knowledge", "searchKnowledge", "query" -> "歴史", "context" -> "community:test")))))
         result.items.map(_.id.print) shouldBe Vector(id)
-        result.items.head.decisionState shouldBe Some("selected")
-        result.items.head.feedbackState shouldBe Some("verified")
+        result.items.head.decisionState.map(_.value) shouldBe Some("selected")
+        result.items.head.feedbackState.map(_.value) shouldBe Some(feedback)
+        result.items.head.content.value shouldBe content
+        result.items.head.rdfLinks.map(_.value) shouldBe Some("")
+        result.items.head.author.map(_.value) shouldBe Some("地域の著者")
       } finally reader.close()
     }
 

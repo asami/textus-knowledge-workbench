@@ -2408,20 +2408,130 @@ knowledge item that keeps source content, context, RDF links, evaluation state, 
 
 ### Attribute
 
-| name       | type     | multiplicity |
-|------------+----------+--------------|
-| id         | entityid | 1            |
-| title      | string   | 1            |
-| content    | string   | 1            |
-| context    | string   | ?            |
-| source     | string   | ?            |
-| trust      | double   | ?            |
-| swfScore   | double   | ?            |
-| rdfLinks   | string   | ?            |
-| author     | string   | ?            |
-| evaluationState | string | ?          |
-| decisionState   | string | ?          |
-| feedbackState   | string | ?          |
+| name            | type                     | multiplicity | db_column_type |
+|-----------------+--------------------------+--------------+----------------|
+| id              | entityid                 | 1            |                |
+| title           | KnowledgeItemTitle       | 1            | TEXT           |
+| content         | KnowledgeItemContent     | 1            | TEXT           |
+| context         | KnowledgeItemContext     | ?            | TEXT           |
+| source          | KnowledgeItemSource      | ?            | TEXT           |
+| trust           | double                   | ?            |                |
+| swfScore        | double                   | ?            |                |
+| rdfLinks        | KnowledgeItemRdfLinks    | ?            | TEXT           |
+| author          | KnowledgeItemAuthor      | ?            | TEXT           |
+| evaluationState | KnowledgeEvaluationState | ?            | TEXT           |
+| decisionState   | KnowledgeDecisionState   | ?            | TEXT           |
+| feedbackState   | KnowledgeFeedbackState   | ?            | TEXT           |
+
+# DATATYPE
+
+## KnowledgeItemTitle
+
+### SUMMARY
+
+Title displayed for the stored knowledge item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeItemContent
+
+### SUMMARY
+
+Authored or imported knowledge text.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeItemContext
+
+### SUMMARY
+
+Context associated with the stored item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeItemSource
+
+### SUMMARY
+
+Source reference supplied for the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeItemRdfLinks
+
+### SUMMARY
+
+RDF link text supplied for the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeItemAuthor
+
+### SUMMARY
+
+Author attribution supplied for the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeEvaluationState
+
+### SUMMARY
+
+Open evaluation status of the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeDecisionState
+
+### SUMMARY
+
+Open decision status of the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
+
+## KnowledgeFeedbackState
+
+### SUMMARY
+
+Open feedback status of the item.
+
+### Attribute
+
+| name | type | multiplicity | min-length |
+|---|---|---|---|
+| value | string | 1 | 0 |
 
 # COMMAND
 

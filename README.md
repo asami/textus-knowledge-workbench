@@ -46,7 +46,7 @@ Textus Knowledge Workbench (TKW) forms Information Candidates for human review
 and approval. The current development foundation is a standard Cozy-generated
 CAR with canonical component identity `org.simplemodeling.textus.KnowledgeWorkbench`,
 Scala package `org.simplemodeling.textus.knowledgeworkbench`, and version
-`0.1.0`.
+`1.0.0`.
 
 The CML `STYLE` declaration is the sole style authority and selects
 `full-fledged-with-standalone` without parameters or mode keys. In the selected
@@ -60,11 +60,9 @@ persistence.
 
 The canonical authored ABI source is `src/main/car/abi-manifest.json`, in
 `cozy.car.abi-manifest.v2` format with `abi.version=1`. It declares the component
-coordinate, Candidate and MaterialWork services, their operations and value
-types, seven nominal DATATYPEs, the
-`ProposalPreparationState` and `CandidateDecisionKind` POWERTYPEs and the
-InformationCandidate entity with their complete fields. Its KnowledgeLake
-dependency requires ABI range `[0.1.0,0.2.0)`. Later CML surface or component-coordinate changes must update
+coordinate, exported services and operations, value types, nominal DATATYPEs,
+POWERTYPEs and entity fields. Its KnowledgeLake dependency requires ABI range
+`[1.0.0,2.0.0)`. Later CML surface or component-coordinate changes must update
 the canonical ABI exports/version coherently and revalidate ordinary CAR
 packaging and runtime preparation.
 
@@ -100,14 +98,14 @@ See the [proposal specification](docs/spec/candidate-proposals.md),
 and [architecture](docs/notes/architecture.md) for scope and acceptance boundaries.
 
 Prerequisites are Java compatible with the Scala/SBT toolchain, SBT `1.9.7`,
-Cozy `0.3.6` on `PATH`, sbt-cozy `0.1.19`, CNCF
-`0.5.9`, Scala `3.3.8` and ScalaTest `3.2.19`. The build uses local
+Cozy `1.0.1` on `PATH`, sbt-cozy `1.0.0`, CNCF
+`1.0.0`, Scala `3.9.0` and ScalaTest `3.2.19`. The build uses local
 Ivy, local Maven and SimpleModeling repositories. Override the sbt-cozy version
 with `-Dsbt.cozy.version=...` or `SBT_COZY_VERSION` when required.
 
 The CNCF version is explicitly declared in `project.yaml` under
 `build.dependencies.compile`, currently as
-`org.goldenport::goldenport-cncf:0.5.9`. This declaration is the sole
+`org.goldenport::goldenport-cncf:1.0.0`. This declaration is the sole
 version selection. Build settings reject a missing CNCF dependency, a blank
 version or multiple CNCF compile declarations as a configuration error before
 dependency resolution. `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT`,
@@ -116,7 +114,7 @@ dependency resolution. `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT`,
 The focused development workflow is:
 
 ```sh
-sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-0.1.1.car --batch cozyBuildCar test
+sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-1.0.0.car --batch cozyBuildCar test
 ```
 
 Test compilation prepares the Workbench development runtime before assembly tests.
@@ -124,7 +122,7 @@ The CAR property selects a downloaded KnowledgeLake release for the assembly che
 
 For agent execution, route this SBT invocation through `cncf_command_runner`
 and the registered SBT wrapper. Generated sources are under
-`target/scala-3.3.8/src_managed/main/scala`; edit the CML and handwritten
+`target/scala-3.9.0/src_managed/main/scala`; edit the CML and handwritten
 factory/spec sources. Normal generation and CAR packaging project the CML style
 and canonical component identity into their generated descriptors and package
 the complete ABI exports. `cozyPrepareRuntime` writes
@@ -253,8 +251,8 @@ closure remain governed by the execution checklist. STEP-4's local binding is
 
 Workbench owns canonical Information admission and readback, semantic formation,
 and KnowledgeItem ingestion, search and evaluation. Its assembly uses the
-published `org.simplemodeling.textus.KnowledgeLake:0.1.1` CAR for Material access
-and requires CNCF 0.5.9. The Workbench application datastore holds canonical
+published `org.simplemodeling.textus.KnowledgeLake:1.0.0` CAR for Material access
+and requires CNCF 1.0.0. The Workbench application datastore holds canonical
 Information and formed Knowledge.
 A reserved native Information identity is saved before submission;
 uncertain outcomes are resolved only by lookup of that identity, without resend.

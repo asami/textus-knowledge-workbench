@@ -41,11 +41,11 @@ object SemanticFormationWorkFixture {
   final class Session(database: Database, root: Path) extends AutoCloseable {
     private val _descriptor = root.resolve("assembly.yaml")
     Files.writeString(_descriptor, s"""subsystem: semantic-work-spec
-version: 0.1.1
+version: 1.0.0
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.1
+    version: 1.0.0
 subsystemCapabilities:
   providers:
     - name: fixture-runtime

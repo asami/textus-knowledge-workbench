@@ -453,16 +453,16 @@ object MaterialEvidenceIntegrationSpec {
       val config = Vector("google-drive.service-account.configuration" -> connection.toUri.toString,
         "material.reference.mode" -> "packages", "material.reference.packages" -> packages.noSpaces)
         .map { case (key, input) => s"      $key: ${Json.fromString(input).noSpaces}\n" }.mkString
-      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.1\n    config:\n" + config
+      "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 1.0.0\n    config:\n" + config
     }.getOrElse("")
     val prefix = "textus.component.org.simplemodeling.textus.knowledge-workbench.datastores.application"
     val descriptor = root.resolve("assembly.yaml")
     Files.writeString(descriptor, s"""subsystem: material-evidence-integration-spec
-version: 0.1.1
+version: 1.0.0
 components:
   - namespace: org.simplemodeling.textus
     id: KnowledgeWorkbench
-    version: 0.1.1
+    version: 1.0.0
 ${lakecomponent}subsystemCapabilities:
   providers:
     - name: workbench-runtime-facilities

@@ -14,7 +14,7 @@ private[knowledgeworkbench] object WorkbenchAssemblyFixture {
   val providerName = "workbench-fixture"
 
   private val _lake_binding =
-    "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 0.1.1\n"
+    "  - namespace: org.simplemodeling.textus\n    id: KnowledgeLake\n    version: 1.0.0\n"
 
   def withoutLake(repository: Path): String =
     Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml")).replace(_lake_binding, "")

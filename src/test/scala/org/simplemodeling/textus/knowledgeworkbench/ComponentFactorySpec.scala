@@ -154,10 +154,10 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
           val assembly = root.resolve("assembly.yaml")
           val catalogYaml = io.circe.Json.fromString(catalog.toJsonString).noSpaces
           val authored = Files.readString(repository.resolve("src/main/car/assembly-descriptor.yaml"))
-          Files.writeString(assembly, authored.replace("    id: KnowledgeLake\n    version: 0.1.1\n",
-            s"    id: KnowledgeLake\n    version: 0.1.1\n    config:\n      material.reference.catalog: $catalogYaml\n")
+          Files.writeString(assembly, authored.replace("    id: KnowledgeLake\n    version: 1.0.0\n",
+            s"    id: KnowledgeLake\n    version: 1.0.0\n    config:\n      material.reference.catalog: $catalogYaml\n")
             .replace("    fallbackPrivilege: disabled\n", "    fallbackPrivilege: disabled\n    localSubject:\n      id: workbench-catalog-fixture\n"))
-          val workbench = repository.resolve("target/textus-knowledge-workbench-0.1.1.car")
+          val workbench = repository.resolve("target/textus-knowledge-workbench-1.0.0.car")
           val handle = CncfBootstrap.initialize(BootstrapConfig(cwd = root, args = Array(
             s"--component-file=$workbench", s"--component-file=${_published_lake()}",
             s"--textus.assembly.descriptor=$assembly", s"--textus.local-data.root=$root", "command"),
@@ -250,5 +250,5 @@ final class ComponentFactorySpec extends AnyWordSpec with Matchers with GivenWhe
   private def _repository_root: Path = Path.of(".").toAbsolutePath.normalize()
 
   private def _published_lake(): Path =
-    WorkbenchAssemblyFixture.publishedLake.getOrElse(cancel("Set textus.test.knowledge-lake.car to the published 0.1.1 CAR"))
+    WorkbenchAssemblyFixture.publishedLake.getOrElse(cancel("Set textus.test.knowledge-lake.car to the published 1.0.0 CAR"))
 }

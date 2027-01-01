@@ -1,14 +1,14 @@
 # Textus Knowledge Workbench user guide
 
 This guide runs starter and proposal Candidate operations for
-`org.simplemodeling.textus.KnowledgeWorkbench` version `0.1.0`.
+`org.simplemodeling.textus.KnowledgeWorkbench` version `1.0.0`.
 The [reference manual](index.md) explains results, security and scope.
 
 ## Prepare the repository
 
 Use Java compatible with the Scala/SBT toolchain, SBT `1.9.7`, Cozy
-`0.3.6` on `PATH`, sbt-cozy `0.1.19`, CNCF
-`0.5.9`, Scala `3.3.8` and ScalaTest `3.2.19`. The build resolves
+`1.0.1` on `PATH`, sbt-cozy `1.0.0`, CNCF
+`1.0.0`, Scala `3.9.0` and ScalaTest `3.2.19`. The build resolves
 through local Ivy, local Maven and SimpleModeling repositories. The sbt-cozy
 version may be overridden with `-Dsbt.cozy.version=...` or `SBT_COZY_VERSION`.
 
@@ -16,7 +16,7 @@ Run every command below from the repository root. The ordinary focused workflow
 is:
 
 ```sh
-sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-0.1.1.car --batch cozyBuildCar test
+sbt -Dtextus.test.knowledge-lake.car=/absolute/path/textus-knowledge-lake-1.0.0.car --batch cozyBuildCar test
 ```
 
 For agent execution, the parent routes this invocation through
@@ -26,7 +26,7 @@ must precede the assembly scenarios on a fresh build. It writes
 Ordinary clean also refreshes source-bound Scaladoc staging.
 
 `project.yaml` owns the CNCF version under `build.dependencies.compile`, currently
-`org.goldenport::goldenport-cncf:0.5.3-SNAPSHOT`. Missing, blank or duplicate CNCF
+`org.goldenport::goldenport-cncf:1.0.0`. Missing, blank or duplicate CNCF
 declarations fail build configuration before dependency resolution. Legacy
 `CNCF_VERSION`, `CNCF_VERSION_FILE`, `CNCF_SAMPLES_ROOT` and `CNCF_BIN` do not
 select a version or launcher.

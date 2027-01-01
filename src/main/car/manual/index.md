@@ -1,7 +1,7 @@
 # Textus Knowledge Workbench reference
 
 Component: `org.simplemodeling.textus.KnowledgeWorkbench`\
-Version: `0.1.0`\
+Version: `1.0.0`\
 Scala package: `org.simplemodeling.textus.knowledgeworkbench`
 
 Textus Knowledge Workbench forms Information Candidates for human review and
@@ -51,7 +51,7 @@ unacknowledged write cannot exist.
 ## Runtime requirements
 
 The repository's `project.yaml` selects CNCF explicitly through
-`build.dependencies.compile`: `org.goldenport::goldenport-cncf:0.5.3-SNAPSHOT`.
+`build.dependencies.compile`: `org.goldenport::goldenport-cncf:1.0.0`.
 Runtime preparation supplies `target/cncf.d/runtime-classpath.txt`. A readable,
 complete operator-owned assembly descriptor is required for standalone startup;
 set its `security.authentication.localSubject.id` to a selected stable user ID.
